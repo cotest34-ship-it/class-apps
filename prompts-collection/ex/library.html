@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>출처·검색 도우미</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+.f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:center}
+@media (max-width:640px){.f{grid-template-columns:1fr}}
+.f label{font-weight:700;font-size:17px}
+.f input,.f textarea,.kw input{font:inherit;font-size:18px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+.f textarea{min-height:70px}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0;word-break:break-all;min-height:48px}
+.kw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin-bottom:8px}
+.exp{font-family:ui-monospace,Consolas,monospace;font-size:19px}
+.tip{font-size:16px;color:var(--sub);margin:4px 0}
+.memo{width:100%;min-height:110px;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1px dashed var(--acc);background:var(--paper);color:var(--ink)}
+</style></head>
+<body>
+<header><h1>출처·검색 도우미</h1><p>학교도서관 · 정보 활용 교육 · 업무 예시 화면</p></header>
+<main>
+  <section class="card">
+    <h2>A. APA 7판 참고문헌 만들기</h2>
+    <div class="row" id="types" role="tablist" style="margin-bottom:10px"></div>
+    <div class="row" style="margin-bottom:12px"><span class="sub">자료 언어</span><button id="lk" class="on">한글 자료</button><button id="le">영문 자료</button></div>
+    <div class="f" id="form"></div>
+    <p class="tip" id="nameTip"></p>
+    <h3 style="margin:14px 0 4px;font-size:19px">참고문헌</h3>
+    <div class="out" id="ref" aria-live="polite"></div>
+    <h3 style="margin:10px 0 4px;font-size:19px">본문 인용</h3>
+    <div class="out" id="cite"></div>
+    <div class="row"><button id="cpRef">참고문헌 복사</button><button id="cpCite">본문 인용 복사</button><span class="sub" id="msg" aria-live="polite"></span></div>
+    <p class="tip">복사하면 기울임꼴이 빠질 수 있어요. 문서에 붙인 뒤 <i>기울어진 부분</i>만 다시 기울임으로 바꿔 주세요. 논문 제목은 원문 표기를 그대로 씁니다.</p>
+  </section>
+  <section class="card">
+    <h2>B. DBpia 검색식 연습</h2>
+    <p class="sub" style="margin-top:0">주제의 핵심어를 2~3개로 나누고, 같은 뜻의 다른 말(유사어)을 쉼표로 적어 보세요.</p>
+    <div id="kws"></div>
+    <h3 style="margin:12px 0 4px;font-size:19px">만들어진 검색식</h3>
+    <div class="out exp" id="exp"></div>
+    <ul class="tip" style="padding-left:1.2em">
+      <li><b>OR</b> — 같은 뜻의 말을 묶어 <b>넓게</b> 찾습니다. (청소년 OR 고등학생)</li>
+      <li><b>AND</b> — 서로 다른 핵심어를 모두 포함해 <b>좁게</b> 찾습니다.</li>
+      <li><b>" "</b> — 띄어쓰기가 있는 말을 <b>한 덩어리</b>로 찾습니다. ("생성형 AI")</li>
+      <li>괄호 ( ) 안을 먼저 계산합니다. 결과가 너무 많으면 핵심어를 더하고, 너무 적으면 유사어를 늘려 보세요.</li>
+      <li>DBpia 상세검색 화면에서 연산자를 넣는 방식은 화면 안내를 함께 확인하세요.</li>
+    </ul>
+    <div class="row"><button id="cpExp">검색식 복사</button></div>
+    <h3 style="margin:16px 0 4px;font-size:19px">우리 학교 DBpia 접속 방법</h3>
+    <textarea class="memo" id="memo" aria-label="우리 학교 DBpia 접속 방법" placeholder="사서 선생님이 우리 학교 접속 방법을 적어 두는 칸입니다."></textarea>
+    <p class="tip">찾은 논문 정보를 A의 「학술지 논문」에 넣으면 바로 참고문헌이 됩니다.</p>
+  </section>
+</main>
+<footer>학교도서관 정보 활용 교육용 업무 예시입니다. APA 7판 기본 규칙을 따르며, 학교·학회마다 세부 표기(한글 자료의 날짜 형식 등)가 다를 수 있으니 안내 기준에 맞춰 조정해 주세요.</footer>
+<script>
+function $(i){return document.getElementById(i)}
+var T={
+ journal:{n:'학술지 논문',f:[['au','저자 (한 줄에 한 명)','ta'],['yr','발행 연도'],['ti','논문 제목'],['jo','학술지 이름'],['vo','권'],['is','호'],['pg','쪽 (예: 45-67)'],['doi','DOI (예: 10.1234/abcd)']]},
+ book:{n:'책',f:[['au','저자 (한 줄에 한 명)','ta'],['yr','발행 연도'],['ti','책 제목'],['ed','판 (2판 이상만, 숫자)'],['pu','출판사']]},
+ web:{n:'웹페이지',f:[['au','저자 또는 기관 (한 줄에 하나)','ta'],['dt','게시 날짜 (예: 2026-03-05)'],['ti','페이지 제목'],['si','사이트 이름'],['url','주소 (URL)']]},
+ news:{n:'신문기사',f:[['au','기자 (한 줄에 한 명)','ta'],['dt','게시 날짜 (예: 2026-03-05)'],['ti','기사 제목'],['np','신문 이름'],['url','주소 (URL)']]}};
+var type='journal',lang='ko',vals={};
+var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function buildTypes(){var r=$('types');r.textContent='';Object.keys(T).forEach(function(k){var b=document.createElement('button');b.textContent=T[k].n;b.setAttribute('role','tab');b.setAttribute('aria-selected',k===type);if(k===type)b.className='on';b.onclick=function(){type=k;buildTypes();buildForm()};r.appendChild(b)})}
+function buildForm(){var f=$('form');f.textContent='';T[type].f.forEach(function(d){var l=document.createElement('label');l.textContent=d[1];l.htmlFor='i_'+d[0];
+  var x=document.createElement(d[2]==='ta'?'textarea':'input');x.id='i_'+d[0];x.value=vals[d[0]]||'';x.oninput=function(){vals[d[0]]=x.value;out()};f.appendChild(l);f.appendChild(x)});
+  $('nameTip').textContent=lang==='ko'?'한글 저자는 이름 그대로 적어요. 예) 홍길동':'영문 저자는 "성, 이름 이니셜." 형식으로 적어요. 예) Hong, G. D.';out()}
+function authors(){return (vals.au||'').split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+function auRef(a){if(!a.length)return '';
+  if(lang==='ko')return a.join(', ');
+  if(a.length===1)return a[0];
+  if(a.length<=20)return a.slice(0,-1).join(', ')+', & '+a[a.length-1];
+  return a.slice(0,19).join(', ')+', . . . '+a[a.length-1]}
+function sur(n){return lang==='ko'?n:n.split(',')[0].trim()}
+function auCite(a){if(!a.length)return '저자';
+  if(a.length===1)return sur(a[0]);
+  if(a.length===2)return lang==='ko'?sur(a[0])+', '+sur(a[1]):sur(a[0])+' & '+sur(a[1]);
+  return sur(a[0])+(lang==='ko'?' 외':' et al.')}
+function dateTxt(){var d=(vals.dt||'').trim();var m=d.match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+  if(!m)return d?d:'n.d.';var y=m[1],mo=m[2]?+m[2]:0,da=m[3]?+m[3]:0;
+  if(lang==='ko')return y+(mo?'. '+mo+'.':'')+(da?' '+da+'.':'');
+  return y+(mo?', '+MON[mo-1]+(da?' '+da:''):'')}
+function year(){if(type==='web'||type==='news'){var m=(vals.dt||'').match(/^\d{4}/);return m?m[0]:'n.d.'}return (vals.yr||'').trim()||'n.d.'}
+function end(s){s=s.trim();return s&&!/[.?!]$/.test(s)?s+'.':s}
+function seg(parts){var r=$('ref');r.textContent='';parts.forEach(function(p){if(p[1]){var i=document.createElement('i');i.textContent=p[0];r.appendChild(i)}else r.appendChild(document.createTextNode(p[0]))});return parts.map(function(p){return p[0]}).join('')}
+function out(){var a=authors(),v=function(k){return (vals[k]||'').trim()},P=[];
+  var au=auRef(a);P.push([au?end(au)+' ':'']);
+  if(type==='journal'){P.push(['('+year()+'). '+(v('ti')?end(v('ti'))+' ':'')]);
+    if(v('jo')){P.push([v('jo'),1]);if(v('vo')){P.push([', ']);P.push([v('vo'),1])}if(v('is'))P.push(['('+v('is')+')']);if(v('pg'))P.push([', '+v('pg').replace(/\s*[-~]\s*/,'-')]);P.push(['.'])}
+    if(v('doi'))P.push([' https://doi.org/'+v('doi').replace(/^https?:\/\/(dx\.)?doi\.org\//,'')])}
+  else if(type==='book'){P.push(['('+year()+'). ']);if(v('ti')){P.push([v('ti'),1]);if(v('ed')&&+v('ed')>1)P.push([lang==='ko'?' ('+v('ed')+'판)':' ('+ord(+v('ed'))+' ed.)']);P.push(['. '])}if(v('pu'))P.push([end(v('pu'))])}
+  else if(type==='web'){P.push(['('+dateTxt()+'). ']);if(v('ti')){P.push([v('ti'),1]);P.push(['. '])}if(v('si')&&v('si')!==au)P.push([end(v('si'))+' ']);if(v('url'))P.push([v('url')])}
+  else{P.push(['('+dateTxt()+'). ']);if(v('ti'))P.push([end(v('ti'))+' ']);if(v('np')){P.push([v('np'),1]);P.push(['. '])}if(v('url'))P.push([v('url')])}
+  var ref=seg(P).replace(/\s+$/,'');$('ref').dataset.plain=ref;
+  var c='('+auCite(a)+', '+year()+')';$('cite').textContent=c;return {ref:ref,cite:c}}
+function ord(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$('msg').textContent='복사했어요.'},function(){$('msg').textContent='복사가 막혀 있어요. 직접 선택해 복사하세요.'})}else $('msg').textContent='직접 선택해 복사하세요.'}
+$('cpRef').onclick=function(){copy($('ref').dataset.plain||'')};$('cpCite').onclick=function(){copy($('cite').textContent)};
+$('lk').onclick=function(){lang='ko';$('lk').className='on';$('le').className='';buildForm()};
+$('le').onclick=function(){lang='en';$('le').className='on';$('lk').className='';buildForm()};
+var KW=[{k:'',s:''},{k:'',s:''},{k:'',s:''}];
+function q(w){w=w.trim();return /\s/.test(w)?'"'+w+'"':w}
+function buildKw(){var d=$('kws');d.textContent='';KW.forEach(function(o,i){var r=document.createElement('div');r.className='kw';
+  var a=document.createElement('input');a.placeholder='핵심어 '+(i+1)+(i===2?' (선택)':'');a.value=o.k;a.setAttribute('aria-label','핵심어 '+(i+1));a.oninput=function(){o.k=a.value;exp()};
+  var b=document.createElement('input');b.placeholder='유사어 (쉼표로 구분)';b.value=o.s;b.setAttribute('aria-label','핵심어 '+(i+1)+' 유사어');b.oninput=function(){o.s=b.value;exp()};
+  r.appendChild(a);r.appendChild(b);d.appendChild(r)});exp()}
+function exp(){var g=KW.map(function(o){var w=[o.k].concat(o.s.split(',')).map(function(x){return x.trim()}).filter(Boolean);
+  var seen={};w=w.filter(function(x){if(seen[x])return false;seen[x]=1;return true}).map(q);
+  return w.length>1?'('+w.join(' OR ')+')':w[0]}).filter(Boolean);
+  var e=g.join(' AND ');$('exp').textContent=e||'핵심어를 넣으면 검색식이 만들어져요.';return e}
+$('cpExp').onclick=function(){copy(exp())};
+buildTypes();buildForm();buildKw();
+</script>
+</body></html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>민주화 과정 순서 맞추기</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.item .no{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--main);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.item .name{flex:1;font-weight:700;min-width:0}
+.item .mv{display:flex;gap:6px;flex:none}
+.item .mv button{padding:6px 12px}
+.item.ok{border-color:var(--main);background:var(--soft)}
+.item.ng{border-color:var(--acc)}
+.res li{margin:6px 0}
+.res .yr{color:var(--main);font-weight:700}
+</style></head>
+<body>
+<header><h1>민주화 과정, 순서대로 놓아 보기</h1><p>한국사2 · [10한사2-02-03] · 수업 예시 화면</p></header>
+<main>
+  <section class="card">
+    <h2>활동 방법</h2>
+    <p>아래 사건 카드 여섯 장이 섞여 있습니다. <b>▲ ▼</b> 버튼으로 일어난 순서대로 위에서 아래로 정리한 뒤 <b>채점하기</b>를 누르세요. 모둠별로 먼저 의논하고 눌러 보세요.</p>
+  </section>
+  <section class="card">
+    <h2>① 사건 카드 정리하기</h2>
+    <ol class="list" id="list"></ol>
+    <div class="row" style="margin-top:14px">
+      <button class="main" id="grade">채점하기</button>
+      <button id="shuffle">다시 섞기</button>
+      <span class="sub" id="score" aria-live="polite"></span>
+    </div>
+  </section>
+  <section class="card" id="answer" hidden>
+    <h2>② 정답과 한 줄 해설</h2>
+    <ol class="res" id="res"></ol>
+    <p class="sub">생각해 볼 질문: 각 사건 사이에 무엇이 이어지고, 무엇이 달라졌을까요?</p>
+  </section>
+</main>
+<footer>교육부 고시 제2022-33호 [별책 7] 사회과 교육과정 100쪽의 성취기준을 바탕으로 만든 예시입니다. 한 줄 해설은 수업 전에 사용하는 교과서 서술과 맞는지 확인해 주세요.</footer>
+<script>
+var EV=[
+ {id:'a',name:'4·19 혁명',yr:1960,d:'3·15 부정 선거에 항의한 시위가 전국으로 번져 이승만 정부가 물러났다.'},
+ {id:'b',name:'5·16 군사 정변',yr:1961,d:'박정희를 중심으로 한 군인들이 정변을 일으켜 정권을 잡았다.'},
+ {id:'c',name:'유신 헌법 제정',yr:1972,d:'대통령 간선제, 중임 제한 폐지, 긴급 조치권 등으로 대통령 권한을 크게 강화한 헌법이 만들어졌다.'},
+ {id:'d',name:'부·마 민주 항쟁',yr:1979,d:'부산과 마산에서 유신 체제에 반대하는 대규모 시위가 일어났다.'},
+ {id:'e',name:'5·18 민주화 운동',yr:1980,d:'신군부의 비상계엄 전국 확대에 맞서 광주의 시민과 학생이 민주화를 요구하며 계엄군에 저항하였다.'},
+ {id:'f',name:'6월 민주 항쟁',yr:1987,d:'대통령 직선제 개헌 등을 요구한 전국적 시위 끝에 6·29 선언이 발표되었다.'}];
+var order=[];
+function $(i){return document.getElementById(i)}
+function shuffle(){order=EV.map(function(e){return e.id});
+  do{for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}}while(order.join('')==='abcdef');
+  $('answer').hidden=true;$('score').textContent='';render(false)}
+function byId(id){return EV.filter(function(e){return e.id===id})[0]}
+function render(graded){var L=$('list');L.textContent='';
+  order.forEach(function(id,i){var e=byId(id);var li=document.createElement('li');li.className='item';
+    if(graded)li.classList.add(EV[i].id===id?'ok':'ng');
+    var n=document.createElement('span');n.className='no';n.textContent=i+1;
+    var nm=document.createElement('span');nm.className='name';nm.textContent=e.name+(graded?' ('+e.yr+')':'');
+    var mv=document.createElement('span');mv.className='mv';
+    var up=document.createElement('button');up.textContent='▲';up.setAttribute('aria-label',e.name+' 위로');up.disabled=i===0;up.onclick=function(){move(i,-1)};
+    var dn=document.createElement('button');dn.textContent='▼';dn.setAttribute('aria-label',e.name+' 아래로');dn.disabled=i===order.length-1;dn.onclick=function(){move(i,1)};
+    mv.appendChild(up);mv.appendChild(dn);li.appendChild(n);li.appendChild(nm);li.appendChild(mv);L.appendChild(li)})}
+function move(i,d){var j=i+d;if(j<0||j>=order.length)return;var t=order[i];order[i]=order[j];order[j]=t;$('answer').hidden=true;$('score').textContent='';render(false)}
+function grade(){var c=0;order.forEach(function(id,i){if(EV[i].id===id)c++});
+  $('score').textContent='6개 중 '+c+'개 제자리'+(c===6?' · 모두 맞았어요!':' · 초록 테두리가 제자리입니다.');
+  render(true);var R=$('res');R.textContent='';
+  EV.forEach(function(e){var li=document.createElement('li');var y=document.createElement('span');y.className='yr';y.textContent=e.yr+' '+e.name;li.appendChild(y);li.appendChild(document.createTextNode(' — '+e.d));R.appendChild(li)});
+  $('answer').hidden=false;return c}
+$('grade').onclick=grade;$('shuffle').onclick=shuffle;
+shuffle();
+</script>
+</body></html>

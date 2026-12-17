@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>충돌 시간과 힘</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+svg{width:100%;height:auto;display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.box{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+@media (max-width:640px){.grid3{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>충돌 시간이 길어지면 힘은?</h1><p>통합과학1 · [10통과1-03-04] · 수업 예시 화면</p></header>
+<main>
+  <section class="card">
+    <h2>상황</h2>
+    <p>달리던 물체가 부딪혀 멈춥니다. 멈출 때까지의 <b>운동량 변화(충격량)</b>는 같아도, <b>부딪히는 시간</b>이 달라지면 받는 평균 힘은 어떻게 달라질까요?</p>
+    <div class="row"><button data-p="0.01">맨바닥 (0.01초)</button><button data-p="0.05">헬멧 (0.05초)</button><button data-p="0.15">에어백 (0.15초)</button></div>
+    <p class="sub">세 가지 시간은 비교를 위해 정한 예시 값입니다.</p>
+  </section>
+  <section class="card">
+    <h2>① 값 바꾸기</h2>
+    <label>질량 <b id="mv"></b> kg</label><input id="m" type="range" min="1" max="80" step="1" value="60">
+    <label>부딪히기 직전 속력 <b id="vv"></b> m/s</label><input id="v" type="range" min="1" max="15" step="1" value="5">
+    <label>멈출 때까지 걸린 시간 <b id="tv"></b> 초</label><input id="t" type="range" min="0.01" max="0.30" step="0.01" value="0.05">
+  </section>
+  <section class="card">
+    <h2>② 결과</h2>
+    <div class="grid3">
+      <div class="box">운동량 변화(충격량)<div class="big" id="dp"></div>kg·m/s</div>
+      <div class="box">충돌 시간<div class="big" id="dt"></div>초</div>
+      <div class="box">평균 힘<div class="big" id="f"></div>N</div>
+    </div>
+    <svg id="g" viewBox="0 0 520 240" role="img" aria-label="힘-시간 그래프"></svg>
+    <p class="sub">직사각형의 넓이(평균 힘 × 시간)가 충격량입니다. 점선은 같은 충격량으로 0.01초 만에 멈출 때입니다. 시간을 늘려도 넓이는 같고, 높이(힘)는 낮아집니다.</p>
+  </section>
+  <section class="card"><h2>③ 생각해 보기</h2><ul><li>에어백, 헬멧, 운동장 매트는 무엇을 늘려 주는 장치일까요?</li><li>야구 포수가 공을 받을 때 글러브를 뒤로 빼는 까닭을 설명해 봅시다.</li></ul></section>
+</main>
+<footer>교육부 고시 제2022-33호 [별책 9] 과학과 교육과정 80~81쪽의 성취기준과 해설을 바탕으로 만든 예시입니다. 평균 힘 = 충격량 ÷ 충돌 시간 (충격량 = 질량 × 속도 변화)</footer>
+<script>
+var $=function(id){return document.getElementById(id)};var NS='http://www.w3.org/2000/svg';
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function el(tag,a,t){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+function draw(){
+  var m=+$('m').value,v=+$('v').value,t=+$('t').value,dp=m*v,F=dp/t;
+  $('mv').textContent=m;$('vv').textContent=v;$('tv').textContent=t.toFixed(2);
+  $('dp').textContent=dp;$('dt').textContent=t.toFixed(2);$('f').textContent=Math.round(F).toLocaleString('ko-KR');
+  var g=$('g');g.innerHTML='';var L=60,B=210,W=440,H=180,tmax=0.30;
+  g.appendChild(el('line',{x1:L,y1:B,x2:L+W,y2:B,stroke:css('--sub')}));g.appendChild(el('line',{x1:L,y1:B,x2:L,y2:B-H,stroke:css('--sub')}));
+  var top=dp/0.01,h=F/top*H,w=t/tmax*W;
+  if(t>0.01)g.appendChild(el('rect',{x:L,y:B-H,width:0.01/tmax*W,height:H,fill:'none',stroke:css('--acc'),'stroke-width':2,'stroke-dasharray':'6 4'}));
+  g.appendChild(el('rect',{x:L,y:B-h,width:w,height:h,fill:css('--soft'),stroke:css('--main'),'stroke-width':3}));
+  if(t>0.01)g.appendChild(el('text',{x:L+0.01/tmax*W+6,y:B-H+14,'font-size':13,fill:css('--acc')},'0.01초일 때'));
+  g.appendChild(el('text',{x:L+W,y:B+22,'text-anchor':'end','font-size':13,fill:css('--sub')},'시간 (초)'));
+  g.appendChild(el('text',{x:L-6,y:B-H,'text-anchor':'end','font-size':13,fill:css('--sub')},'힘'));
+  g.appendChild(el('text',{x:L+w,y:B+22,'text-anchor':'middle','font-size':13,fill:css('--sub')},t.toFixed(2)));
+}
+['m','v','t'].forEach(function(k){$(k).oninput=draw});
+[].forEach.call(document.querySelectorAll('button[data-p]'),function(b){b.onclick=function(){$('t').value=b.dataset.p;draw()}});
+draw();
+</script>
+</body></html>

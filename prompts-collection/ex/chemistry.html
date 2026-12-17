@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수소 이온 농도와 pH</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+svg{width:100%;height:auto;display:block}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.res div{background:var(--soft);border-radius:12px;padding:10px}
+.tag{display:inline-block;padding:4px 14px;border-radius:999px;color:#fff;font-weight:700}
+@media (max-width:640px){.res{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>수소 이온 농도를 pH로 나타내기</h1><p>화학 · [12화학04-01] · 수업 예시 화면</p></header>
+<main>
+  <section class="card">
+    <h2>약속</h2>
+    <p>물은 아주 조금 스스로 이온화합니다. 25 ℃에서 물의 이온화 상수는 <b>K<sub>w</sub> = [H₃O⁺][OH⁻] = 1.0 × 10⁻¹⁴</b>입니다.</p>
+    <p><b>pH = −log[H₃O⁺]</b> &nbsp;·&nbsp; 25 ℃에서 pH 7이 중성입니다.</p>
+  </section>
+  <section class="card">
+    <h2>① [H₃O⁺]를 바꿔 보기</h2>
+    <input id="n" type="range" min="1" max="13" step="0.5" value="3" aria-label="수소 이온 농도 지수">
+    <div class="res">
+      <div>[H₃O⁺] (M)<br><span class="big" id="h"></span></div>
+      <div>pH<br><span class="big" id="ph"></span></div>
+      <div>[OH⁻] (M)<br><span class="big" id="oh"></span></div>
+    </div>
+    <p style="text-align:center;margin:12px 0 0">판정: <span class="tag" id="kind"></span></p>
+    <svg id="scale" viewBox="0 0 520 80" role="img" aria-label="pH 눈금"></svg>
+    <p id="self" class="sub" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <h2>② 직접 계산해 보기</h2>
+    <p>[H₃O⁺] = <b id="q"></b> M 일 때 pH는? (소수 첫째 자리까지, log 2 = 0.30, log 5 = 0.70)</p>
+    <div class="row"><input id="ansIn" type="number" step="0.1" style="font:inherit;width:120px;padding:8px;border:1px solid var(--line);border-radius:8px" aria-label="pH 답">
+      <button class="main" id="check">확인</button><button id="next">다음 문제</button></div>
+    <p id="ans" class="sub" aria-live="polite"></p>
+  </section>
+</main>
+<footer>교육부 고시 제2022-33호 [별책 9] 과학과 교육과정 125쪽의 성취기준을 바탕으로 만든 예시입니다.</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg';
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function el(tag,attr,txt){var e=document.createElementNS(NS,tag);for(var k in attr)e.setAttribute(k,attr[k]);if(txt!=null)e.textContent=txt;return e}
+var SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(x){var e=Math.floor(Math.log10(x)+1e-9),m=x/Math.pow(10,e);if(m>=9.95){m/=10;e+=1}
+  return m.toFixed(1)+' × 10'+String(e).split('').map(function(c){return SUP[c]}).join('')}
+function draw(){
+  var n=Number($('n').value),h=Math.pow(10,-n),ph=-Math.log10(h),oh=1e-14/h;
+  $('h').textContent=sci(h);$('ph').textContent=ph.toFixed(1);$('oh').textContent=sci(oh);
+  var kind=ph<7?'산성':(ph>7?'염기성':'중성');$('kind').textContent=kind;
+  $('kind').style.background=ph<7?'#c0392b':(ph>7?'#2c5aa0':css('--main'));
+  var s=$('scale');s.innerHTML='';var L=20,W=480;
+  for(var i=0;i<14;i++){var c=i<7?'rgba(192,57,43,'+(0.85-i*0.11)+')':'rgba(44,90,160,'+(0.15+(i-7)*0.11)+')';
+    s.appendChild(el('rect',{x:L+i/14*W,y:20,width:W/14+0.5,height:24,fill:c}))}
+  for(var k=0;k<=14;k+=1)s.appendChild(el('text',{x:L+k/14*W,y:62,'text-anchor':'middle','font-size':12,fill:css('--sub')},k));
+  var mx=L+ph/14*W;s.appendChild(el('polygon',{points:(mx-8)+',6 '+(mx+8)+',6 '+mx+',20',fill:css('--ink')}));
+  s.appendChild(el('text',{x:L,y:76,'font-size':12,fill:css('--sub')},'← 산성'));s.appendChild(el('text',{x:L+W,y:76,'text-anchor':'end','font-size':12,fill:css('--sub')},'염기성 →'));
+  var kw=h*oh;$('self').textContent='스스로 점검: [H₃O⁺] × [OH⁻] = '+sci(kw)+' = Kw '+(Math.abs(kw-1e-14)<1e-20?'✓':'✗')+' · pH + pOH = '+(ph+(-Math.log10(oh))).toFixed(1);
+}
+var Q=[[1,3],[2,3],[5,4],[1,9],[2,11],[5,2],[1,6],[2,8]],qi=0;
+function showQ(){var m=Q[qi][0],e=Q[qi][1];$('q').textContent=(m===1?'1.0':m+'.0')+' × 10'+('-'+e).split('').map(function(c){return SUP[c]}).join('');$('ansIn').value='';$('ans').textContent=''}
+function qAns(){return Math.round((-Math.log10(Q[qi][0]*Math.pow(10,-Q[qi][1])))*10)/10}
+$('check').onclick=function(){var s=$('ansIn').value;if(s===''){$('ans').textContent='먼저 답을 적어 보세요.';return}
+  var a=qAns(),m=Q[qi][0],e=Q[qi][1];
+  var how='pH = −log('+m+' × 10⁻'+e+') = '+e+(m===1?'':' − log '+m)+' = '+a.toFixed(1);
+  $('ans').textContent=(Math.abs(Number(s)-a)<0.05?'정확해요! ':'다시 볼까요? ')+how;};
+$('next').onclick=function(){qi=(qi+1)%Q.length;showQ()};
+$('n').oninput=draw;draw();showQ();
+</script>
+</body></html>

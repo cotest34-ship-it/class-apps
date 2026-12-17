@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정지거리 시뮬레이터</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+svg{width:100%;height:auto;display:block}
+.ctl{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center}
+.ctl b{text-align:right}
+select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.res div{background:var(--soft);border-radius:12px;padding:10px}
+@media (max-width:640px){.ctl{grid-template-columns:1fr;gap:4px}.ctl b{text-align:left}.res{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>정지거리 시뮬레이터: 왜 속도를 줄여야 할까?</h1><p>물리학 · [12물리01-02] · 수업 예시 화면</p></header>
+<main>
+  <section class="card">
+    <h2>상황</h2>
+    <p>운전자가 위험을 보고 브레이크를 밟기까지 걸리는 시간(<b>반응 시간</b>) 동안 차는 같은 속력으로 달리고, 브레이크를 밟은 뒤에는 일정한 크기로 감속하는 <b>등가속도 운동</b>을 한다고 가정합니다.</p>
+    <p class="sub">정지거리 = 공주거리(v × t) + 제동거리(v² ÷ 2a)</p>
+  </section>
+  <section class="card">
+    <h2>① 먼저 예상하기</h2>
+    <div class="row">속력이 2배가 되면 제동거리는 몇 배가 될까요?
+      <input id="guess" type="number" min="0" step="0.5" style="font:inherit;width:100px;padding:8px;border:1px solid var(--line);border-radius:8px"> 배
+      <button class="main" id="check">확인</button></div>
+    <p id="ans" class="sub" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <h2>② 조건 바꿔 보기</h2>
+    <div class="ctl"><b>속력</b><input id="v" type="range" min="30" max="110" step="10" value="60" aria-label="속력"><span><span class="big" id="vv"></span> km/h</span></div>
+    <div class="ctl"><b>반응 시간</b><input id="t" type="range" min="0.5" max="2" step="0.1" value="1" aria-label="반응 시간"><span><span class="big" id="tv"></span> 초</span></div>
+    <div class="ctl"><b>노면</b><select id="road" aria-label="노면">
+      <option value="7">마른 도로 (a = 7 m/s²)</option><option value="5">젖은 도로 (a = 5 m/s²)</option><option value="1.5">빙판길 (a = 1.5 m/s²)</option></select><span class="sub">가정한 값</span></div>
+    <p class="sub">※ 노면별 감속도는 수업용으로 가정한 값입니다. 실제 값은 타이어·차량·도로 상태에 따라 다릅니다.</p>
+    <div class="res">
+      <div>공주거리<br><span class="big" id="d1"></span> m</div>
+      <div>제동거리<br><span class="big" id="d2"></span> m</div>
+      <div>정지거리<br><span class="big" id="d3"></span> m</div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>③ 거리로 보기</h2>
+    <svg id="bar" viewBox="0 0 520 90" role="img" aria-label="정지거리 막대"></svg>
+  </section>
+  <section class="card">
+    <h2>④ 속도–시간 그래프 (넓이 = 이동 거리)</h2>
+    <svg id="vt" viewBox="0 0 520 300" role="img" aria-label="속도-시간 그래프"></svg>
+    <p id="self" class="sub" aria-live="polite"></p>
+  </section>
+</main>
+<footer>교육부 고시 제2022-33호 [별책 9] 과학과 교육과정 110쪽의 성취기준을 바탕으로 만든 예시입니다.</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg';
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function el(tag,attr,txt){var e=document.createElementNS(NS,tag);for(var k in attr)e.setAttribute(k,attr[k]);if(txt!=null)e.textContent=txt;return e}
+function f1(n){return n.toFixed(1)}
+function calc(kmh,t,a){var v=kmh/3.6,d1=v*t,d2=v*v/(2*a);return {v:v,d1:d1,d2:d2,d3:d1+d2,tb:v/a}}
+function draw(){
+  var kmh=Number($('v').value),t=Number($('t').value),a=Number($('road').value),r=calc(kmh,t,a);
+  $('vv').textContent=kmh;$('tv').textContent=t.toFixed(1);
+  $('d1').textContent=f1(r.d1);$('d2').textContent=f1(r.d2);$('d3').textContent=f1(r.d3);
+  var b=$('bar');b.innerHTML='';var max=Math.max(60,Math.ceil(r.d3/20)*20),k=480/max;
+  b.appendChild(el('rect',{x:20,y:20,width:Math.max(r.d1*k,1),height:30,fill:css('--acc')}));
+  b.appendChild(el('rect',{x:20+r.d1*k,y:20,width:Math.max(r.d2*k,1),height:30,fill:css('--main')}));
+  b.appendChild(el('line',{x1:20,y1:58,x2:500,y2:58,stroke:css('--sub')}));
+  for(var m=0;m<=max;m+=max/4){b.appendChild(el('text',{x:20+m*k,y:78,'text-anchor':'middle','font-size':13,fill:css('--sub')},Math.round(m)+' m'))}
+  b.appendChild(el('text',{x:24,y:15,'font-size':13,fill:css('--acc')},'■ 공주거리'));
+  b.appendChild(el('text',{x:130,y:15,'font-size':13,fill:css('--main')},'■ 제동거리'));
+  var g=$('vt');g.innerHTML='';var L=55,B=255,W=440,H=210,T=t+r.tb,tm=Math.max(4,Math.ceil(T)),vm=Math.ceil(110/3.6/5)*5;
+  function X(s){return L+s/tm*W}function Y(v){return B-v/vm*H}
+  g.appendChild(el('line',{x1:L,y1:B,x2:L+W,y2:B,stroke:css('--sub')}));g.appendChild(el('line',{x1:L,y1:B,x2:L,y2:B-H,stroke:css('--sub')}));
+  for(var s=0;s<=tm;s+=tm>8?2:1)g.appendChild(el('text',{x:X(s),y:B+20,'text-anchor':'middle','font-size':13,fill:css('--sub')},s));
+  for(var q=0;q<=vm;q+=10)g.appendChild(el('text',{x:L-8,y:Y(q)+4,'text-anchor':'end','font-size':13,fill:css('--sub')},q));
+  g.appendChild(el('polygon',{points:X(0)+','+B+' '+X(0)+','+Y(r.v)+' '+X(t)+','+Y(r.v)+' '+X(t)+','+B,fill:css('--acc'),opacity:.35}));
+  g.appendChild(el('polygon',{points:X(t)+','+B+' '+X(t)+','+Y(r.v)+' '+X(T)+','+B,fill:css('--main'),opacity:.35}));
+  g.appendChild(el('polyline',{points:X(0)+','+Y(r.v)+' '+X(t)+','+Y(r.v)+' '+X(T)+','+B,fill:'none',stroke:css('--main'),'stroke-width':3}));
+  g.appendChild(el('text',{x:L+W,y:B-8,'text-anchor':'end','font-size':13,fill:css('--sub')},'시간 (s)'));
+  g.appendChild(el('text',{x:L+6,y:B-H+4,'font-size':13,fill:css('--sub')},'속도 (m/s)'));
+  var chk=Math.abs(r.d1+r.d2-r.d3)<1e-9&&Math.abs(r.v*T-0.5*a*r.tb*r.tb-r.d3)<1e-6;
+  $('self').textContent='스스로 점검: v = '+f1(r.v)+' m/s, 멈추는 데 걸린 시간 '+T.toFixed(2)+' s. 그래프 넓이와 정지거리 계산이 '+(chk?'일치합니다 ✓':'일치하지 않습니다 ✗');
+}
+['v','t','road'].forEach(function(id){$(id).oninput=draw;$(id).onchange=draw});
+$('check').onclick=function(){var s=$('guess').value;
+  if(s===''){$('ans').textContent='먼저 예상한 값을 적어 보세요.';return}
+  var g=Number(s),msg='제동거리 = v²/(2a)이므로 속력이 2배면 제동거리는 4배입니다. 30 → 60 km/h로 바꿔 직접 확인해 보세요.';
+  $('ans').textContent=(g===4?'정확해요! ':'예상: '+g+'배 → ')+msg;};
+draw();
+</script>
+</body></html>

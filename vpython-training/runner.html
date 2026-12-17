@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>VPython 실행 화면</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link type="text/css" href="lib/jquery-ui.custom.css" rel="stylesheet">
+<style>
+html,body{margin:0;background:#fff;color:#111}
+body{padding:10px;font:15px/1.5 system-ui,"Noto Sans KR",sans-serif}
+#msg{color:#5b6670;font-size:14px}
+#err{color:#b00020;white-space:pre-wrap;font:14px/1.5 ui-monospace,Consolas,monospace;margin:0 0 8px}
+#err:empty{display:none}
+#rec{margin:0 0 8px;font-size:14px;color:#334}#rec button{font:600 14px system-ui,sans-serif;padding:6px 12px;border-radius:6px;border:1px solid #c33;background:#fff;color:#c33;cursor:pointer}#rec button.on{background:#c33;color:#fff}
+#print{font:14px/1.5 ui-monospace,Consolas,monospace!important;background:#f4f6f8;border:1px solid #d8dee4;border-radius:6px}
+</style>
+</head><body>
+<div id="rec" hidden><button id="recBtn" type="button">● 녹화 시작</button> <span id="recMsg"></span></div>
+<div id="msg">위 코드의 [실행]을 누르면 여기에 결과가 나타납니다.</div>
+<div id="err"></div>
+<div id="glows"></div>
+<script src="lib/jquery.min.js"></script>
+<script src="lib/jquery-ui.custom.min.js"></script>
+<script src="lib/RSrun.3.2.min.js"></script>
+<script src="lib/glow.3.2.min.js" charset="UTF-8"></script>
+<script src="lib/RScompiler.3.2.min.js"></script>
+<script src="lib/Roboto_Medium_ttf_sans.js"></script>
+<script src="lib/NimbusRomNo9L_Med_otf_serif.js"></script>
+<script>
+{
+window.Jupyter_VPython = 'data/';
+const errEl = document.getElementById('err');
+const msgEl = document.getElementById('msg');
+const post = (type, extra) => { try { parent.postMessage(Object.assign({src:'vp-runner', type}, extra||{}), '*'); } catch(e){} };
+function showErr(t){ errEl.textContent = t; post('error', {text:t}); }
+window.onerror = (m) => { showErr('실행 중 오류: ' + String(m)); };
+window.addEventListener('unhandledrejection', ev => { const r = ev.reason; showErr('실행 중 오류: ' + String(r && r.message || r)); });
+
+let offset = 0;
+function normalize(code){
+  code = code.replace(/\r\n/g,'\n').replace(/\t/g,'    ');
+  const nl = code.indexOf('\n');
+  const first = (nl<0?code:code.slice(0,nl)).replace(/#.*$/,'').trim();
+  const rest = nl<0 ? '' : code.slice(nl);
+  offset = 0;
+  if (/^Web\s*VPython\s*\d\.\d$/i.test(first) || /^from\s+vpython\s+import\s+\*$/.test(first) || /^GlowScript\s*\d\.\d\s*VPython$/i.test(first))
+    return 'Web VPython 3.2' + rest;
+  offset = 1;
+  return 'Web VPython 3.2\n' + code;
+}
+async function run(code){
+  errEl.textContent=''; msgEl.textContent='';
+  let prog;
+  const src = normalize(code);
+  try { prog = window.glowscript_compile(src, {lang:'vpython', version:'3.2'}); }
+  catch(e){
+    let t = String(e && e.message || e);
+    if (offset) t = t.replace(/line(\s*)(\d+)/i, (m,s,n)=>'line '+Math.max(1, Number(n)-offset));
+    showErr('코드를 읽다가 멈췄어요.\n' + t); return;
+  }
+  const w = document.getElementById('glows');
+  w.innerHTML = '<div id="glowscript" class="glowscript"></div>';
+  window.__context = { glowscript_container: $('#glowscript') };
+  try { eval(prog); post('started'); setTimeout(()=>{ if(canRecord() && sceneCanvas()) recBox.hidden=false; },800); await __main__(); post('done'); }
+  catch(e){ showErr('실행 중 오류: ' + (e && e.message ? e.message : String(e))); }
+}
+window.addEventListener('message', ev => {
+  const d = ev.data;
+  if (d && d.src === 'vp-app' && d.type === 'run') run(d.code);
+});
+
+// 녹화: 3D 화면(캔버스)을 영상으로 저장
+let mr=null, chunks=[];
+const recBox=document.getElementById('rec'), recBtn=document.getElementById('recBtn'), recMsg=document.getElementById('recMsg');
+function sceneCanvas(){ const cs=[...document.querySelectorAll('#glowscript canvas')]; return cs.find(c=>{try{return !!(c.getContext && (c.getContext('webgl')||c.getContext('webgl2')||c.getContext('experimental-webgl')))}catch(e){return false}})||cs[0]; }
+function canRecord(){ return typeof MediaRecorder!=='undefined' && HTMLCanvasElement.prototype.captureStream; }
+recBtn.addEventListener('click',()=>{
+  if (mr && mr.state==='recording'){ mr.stop(); return; }
+  const c=sceneCanvas(); if(!c){ recMsg.textContent='녹화할 화면이 아직 없어요.'; return; }
+  let type=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{ mr=new MediaRecorder(c.captureStream(30), type?{mimeType:type}:{}); }catch(e){ recMsg.textContent='이 브라우저에서는 녹화가 안 돼요.'; return; }
+  chunks=[]; mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  mr.onstop=()=>{ recBtn.textContent='● 녹화 시작'; recBtn.classList.remove('on');
+    const blob=new Blob(chunks,{type:mr.mimeType||'video/webm'}); recMsg.textContent='녹화 완료 ('+Math.round(blob.size/1024)+' KB)';
+    post('video',{blob, ext:(blob.type.indexOf('mp4')>=0?'mp4':'webm')}); };
+  mr.start(500); recBtn.textContent='■ 녹화 멈추기'; recBtn.classList.add('on'); recMsg.textContent='녹화 중… (3D 화면만 녹화됩니다)';
+});
+let lastH = 0;
+setInterval(() => { const h = document.documentElement.scrollHeight; if (Math.abs(h-lastH) > 4) { lastH = h; post('height', {h}); } }, 400);
+post('ready');
+window.__runVP = run;
+}
+</script>
+</body></html>

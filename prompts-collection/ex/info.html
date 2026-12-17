@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정렬 알고리즘 비교</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+.arr{display:flex;gap:6px;align-items:flex-end;height:190px;margin:10px 0}
+.arr div{flex:1;background:var(--soft);border:2px solid var(--main);border-radius:6px 6px 0 0;display:flex;align-items:flex-start;justify-content:center;font-weight:700;padding-top:4px}
+.arr div.cmp{background:var(--acc);border-color:var(--acc);color:#fff}
+.arr div.done{background:var(--main);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>정렬 알고리즘, 무엇이 다를까?</h1><p>정보 · [12정03-02] · 수업 예시 화면</p></header>
+<main>
+  <section class="card">
+    <div class="row"><button class="main" id="step">한 단계</button><button id="run">끝까지</button><button id="reset">새 숫자</button></div>
+    <p class="sub">같은 숫자 8개를 두 방법으로 오름차순 정렬합니다. 주황색은 지금 비교하는 두 값입니다.</p>
+  </section>
+  <div class="two">
+    <section class="card"><h2>버블 정렬</h2><div class="arr" id="a0"></div><p>비교 <b id="c0">0</b>번 · 교환 <b id="s0">0</b>번</p><p class="sub" id="m0"></p></section>
+    <section class="card"><h2>선택 정렬</h2><div class="arr" id="a1"></div><p>비교 <b id="c1">0</b>번 · 교환 <b id="s1">0</b>번</p><p class="sub" id="m1"></p></section>
+  </div>
+  <section class="card"><h2>생각해 보기</h2><ul><li>두 방법의 비교 횟수와 교환 횟수는 어떻게 달랐나요?</li><li>'새 숫자'를 여러 번 눌러 보며, 비교 횟수가 늘 같은 쪽과 숫자에 따라 달라지는 쪽을 찾아봅시다. 왜 그럴까요?</li></ul></section>
+</main>
+<footer>교육부 고시 제2022-33호 [별책 10] 실과(기술⋅가정)/정보과 교육과정 173쪽의 성취기준을 바탕으로 만든 예시입니다. 버블 정렬은 한 바퀴 동안 교환이 없으면 멈추는 방식입니다.</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function* bubble(a,st){var n=a.length;for(var i=0;i<n-1;i++){var sw=false;for(var j=0;j<n-1-i;j++){st.c++;yield{cmp:[j,j+1],done:n-i};if(a[j]>a[j+1]){var t=a[j];a[j]=a[j+1];a[j+1]=t;st.s++;sw=true;}}if(!sw)break;}st.fin=true;yield{cmp:[],done:0}}
+function* selection(a,st){var n=a.length;for(var i=0;i<n-1;i++){var mi=i;for(var j=i+1;j<n;j++){st.c++;yield{cmp:[mi,j],done:-i};if(a[j]<a[mi])mi=j;}if(mi!==i){var t=a[i];a[i]=a[mi];a[mi]=t;st.s++;}}st.fin=true;yield{cmp:[],done:-n}}
+var S=[];
+function newData(){var nums=[];while(nums.length<8){var x=1+Math.floor(Math.random()*20);if(nums.indexOf(x)<0)nums.push(x)}
+  S=[0,1].map(function(k){var a=nums.slice(),st={c:0,s:0,fin:false};return{a:a,st:st,g:(k?selection:bubble)(a,st),last:{cmp:[],done:k?0:a.length}}});render()}
+function render(){S.forEach(function(o,k){var box=$('a'+k);box.innerHTML='';var mx=20;
+  o.a.forEach(function(v,i){var d=document.createElement('div');d.textContent=v;d.style.height=(20+v/mx*160)+'px';
+    var dn=o.st.fin||(k===0?i>=o.last.done:i<-o.last.done);if(dn)d.className='done';if(o.last.cmp.indexOf(i)>=0)d.className='cmp';box.appendChild(d)});
+  $('c'+k).textContent=o.st.c;$('s'+k).textContent=o.st.s;$('m'+k).textContent=o.st.fin?'정렬 완료':'';})}
+function step(){S.forEach(function(o){if(!o.st.fin){var r=o.g.next();if(!r.done)o.last=r.value}});render()}
+$('step').onclick=step;
+$('run').onclick=function(){var guard=0;while(S.some(function(o){return!o.st.fin})&&guard++<500)step()};
+$('reset').onclick=newData;
+newData();
+</script>
+</body></html>

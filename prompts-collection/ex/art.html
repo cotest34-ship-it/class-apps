@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비평 4단계 연습판</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps button{flex:1;min-width:110px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}}
+.pic{border:2px dashed var(--line);border-radius:12px;min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--bg)}
+.pic img{max-width:100%;max-height:360px;display:block}
+.q{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
+.q li{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:17px}
+textarea{width:100%;min-height:150px;font:inherit;font-size:18px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:80px}
+input[type=file]{font-size:16px;max-width:100%}
+</style></head>
+<body>
+<header><h1>비평 4단계로 작품 읽기</h1><p>미술 · [12미03-02] · 수업 예시 화면</p></header>
+<main>
+  <section class="card">
+    <h2>활동 방법</h2>
+    <p>작품을 바로 평가하지 않고 <b>기술 → 분석 → 해석 → 판단</b> 순서로 천천히 봅니다. 미술 비평에서 자주 쓰는 방법 가운데 하나(펠드먼의 비평 단계)를 활용했습니다. 단계마다 질문 카드를 보고 생각을 적어 보세요.</p>
+  </section>
+  <section class="card">
+    <div class="wrap">
+      <div>
+        <h2>작품</h2>
+        <div class="pic" id="pic"><span class="sub">작품 사진을 올리면 여기에 보입니다.<br>사진 없이 교과서 작품을 보며 해도 됩니다.</span></div>
+        <p class="sub" style="margin:8px 0 4px">사진은 이 기기 안에서만 보이고 어디에도 올라가지 않습니다.</p>
+        <input type="file" id="file" accept="image/*" aria-label="작품 사진 고르기">
+        <p style="margin:10px 0 0"><label>작품 이름·작가 <input id="title" style="font:inherit;font-size:17px;width:100%;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)" placeholder="예) 작품명, 작가, 연도"></label></p>
+      </div>
+      <div>
+        <div class="steps" id="steps" role="tablist"></div>
+        <h2 id="sh" style="margin-top:14px"></h2>
+        <ul class="q" id="qs"></ul>
+        <textarea id="ta" aria-label="이 단계에서 쓴 내용"></textarea>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <button id="prev">◀ 이전 단계</button>
+          <span class="sub" id="cnt"></span>
+          <button class="main" id="next">다음 단계 ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>비평문 모아 보기</h2>
+    <div class="row"><button class="main" id="make">네 단계를 한 편으로 모으기</button><button id="copy">복사하기</button><span class="sub" id="msg" aria-live="polite"></span></div>
+    <div class="out" id="out" style="margin-top:12px"></div>
+  </section>
+</main>
+<footer>교육부 고시 제2022-33호 [별책 13] 미술과 교육과정 38쪽의 성취기준을 바탕으로 만든 예시입니다.</footer>
+<script>
+var S=[
+ {k:'기술',t:'① 기술 — 보이는 것 그대로',q:['무엇이 보이나요? 사람, 사물, 장소를 모두 적어 보세요.','어떤 재료와 기법으로 만든 것 같나요?','아직 좋다·싫다는 쓰지 말고, 보이는 것만 적어요.']},
+ {k:'분석',t:'② 분석 — 어떻게 짜여 있나',q:['눈길이 가장 먼저 가는 곳은 어디이고, 왜 그럴까요?','색, 선, 형태, 명암은 어떻게 쓰였나요?','반복, 대비, 균형 같은 원리가 보이나요?']},
+ {k:'해석',t:'③ 해석 — 무엇을 말하려 하나',q:['작가는 무엇을 전하고 싶었을까요?','작품이 만들어진 시대·사회·환경은 작품과 어떻게 이어질까요?','분석한 근거를 들어 내 해석을 설명해 보세요.']},
+ {k:'판단',t:'④ 판단 — 가치를 매기기',q:['이 작품은 어떤 가치가 있다고 생각하나요?','어떤 기준(표현, 의미, 사회적 영향 등)으로 판단했나요?','나와 다르게 판단할 사람은 어떤 근거를 댈까요?']}];
+var cur=0,txt=['','','',''];
+function $(i){return document.getElementById(i)}
+function show(){var b=$('steps');b.textContent='';
+  S.forEach(function(s,i){var x=document.createElement('button');x.textContent=(i+1)+' '+s.k;x.setAttribute('role','tab');x.setAttribute('aria-selected',i===cur);if(i===cur)x.className='on';x.onclick=function(){save();cur=i;show()};b.appendChild(x)});
+  $('sh').textContent=S[cur].t;var q=$('qs');q.textContent='';
+  S[cur].q.forEach(function(s){var li=document.createElement('li');li.textContent=s;q.appendChild(li)});
+  $('ta').value=txt[cur];$('ta').placeholder=S[cur].k+' 단계에서 생각한 것을 적어 보세요.';
+  $('prev').disabled=cur===0;$('next').textContent=cur===3?'다 썼어요 ✓':'다음 단계 ▶';cnt()}
+function save(){txt[cur]=$('ta').value}
+function cnt(){$('cnt').textContent=$('ta').value.length+'자'}
+$('ta').oninput=function(){save();cnt()};
+$('prev').onclick=function(){save();if(cur>0){cur--;show()}};
+$('next').onclick=function(){save();if(cur<3){cur++;show()}else{make()}};
+function make(){save();var title=$('title').value.trim();var parts=[];
+  S.forEach(function(s,i){var v=txt[i].trim();parts.push('['+s.k+'] '+(v||'(아직 쓰지 않았어요)'))});
+  var all=(title?'작품: '+title+'\n\n':'')+parts.join('\n\n');$('out').textContent=all;
+  var empty=txt.filter(function(v){return !v.trim()}).length;$('msg').textContent=empty?empty+'개 단계가 비어 있어요.':'네 단계를 모두 썼어요.';return all}
+$('make').onclick=make;
+$('copy').onclick=function(){var t=$('out').textContent||make();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$('msg').textContent='복사했어요.'},function(){$('msg').textContent='복사가 막혀 있어요. 글을 직접 선택해 복사하세요.'})}else{$('msg').textContent='글을 직접 선택해 복사하세요.'}};
+$('file').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var p=$('pic');p.textContent='';var im=document.createElement('img');im.alt='올린 작품 사진';im.src=URL.createObjectURL(f);p.appendChild(im)};
+show();
+</script>
+</body></html>

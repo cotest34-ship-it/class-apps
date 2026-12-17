@@ -1,0 +1,875 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>업무를 가볍게 프롬프트 모음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* 레이아웃: 한 줄 세로 흐름. 예시마다 같은 틀(설명 → 프롬프트 카드 → 확인)로 반복 */
+:root{
+ --bg:#f6f7f4; --surface:#ffffff; --fg:#20262b; --mut:#5c6670; --line:#dfe3df;
+ --acc:#2f6f62; --acc-soft:#e3efeb; --note:#fff6df; --note-fg:#5a4500;
+ --display:"Gowun Dodum","Noto Sans KR","Malgun Gothic",sans-serif;
+ --body:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+ --bg:#151a19; --surface:#1d2422; --fg:#e6ebe8; --mut:#9aa6a1; --line:#2f3936;
+ --acc:#7cc3b1; --acc-soft:#22332e; --note:#2e2a1b; --note-fg:#f0dca0; color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#151a19; --surface:#1d2422; --fg:#e6ebe8; --mut:#9aa6a1; --line:#2f3936;
+ --acc:#7cc3b1; --acc-soft:#22332e; --note:#2e2a1b; --note-fg:#f0dca0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.7 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:28px 56px;display:flex;flex-direction:column;gap:26px}
+h1{font-family:var(--display);font-size:30px;line-height:1.3;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:22px;margin:0 0 4px;text-wrap:balance}
+.lead{color:var(--mut);margin:6px 0 0}
+.privacy{background:var(--note);color:var(--note-fg);border-radius:12px;padding:14px 16px}
+.privacy b{display:block;margin-bottom:4px}
+.privacy ul{margin:4px 0 0;padding-left:20px}
+.formula{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.formula{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cell .k{font-weight:700;color:var(--acc);font-size:16px}
+.cell .q{color:var(--mut);font-size:13.5px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{background:var(--acc-soft);color:var(--acc);text-decoration:none;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.use{color:var(--mut);margin:0}
+.p{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.p header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--acc-soft)}
+.p header span{font-weight:600;font-size:14px;color:var(--acc)}
+.p pre{margin:0;padding:12px 14px;white-space:pre-wrap;word-break:keep-all;font:14.5px/1.75 var(--body);color:var(--fg)}
+button.dl{border:0;background:var(--acc);color:var(--surface);border-radius:10px;padding:10px 18px;font:700 15px var(--body);cursor:pointer}
+button.copy{border:1px solid var(--acc);background:var(--surface);color:var(--acc);border-radius:8px;padding:4px 12px;font:600 13px var(--body);cursor:pointer}
+button.copy.done{background:var(--acc);color:var(--surface)}
+.check{font-size:14px;color:var(--mut);margin:0;padding-left:20px}
+.tips{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.tips ul{margin:6px 0 0;padding-left:20px}
+
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.stages{grid-template-columns:1fr}}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.stage .n{font-size:13px;color:var(--mut)}
+.stage .h{font-family:var(--display);font-size:18px;color:var(--acc);margin:2px 0 4px}
+.stage p{margin:0;font-size:14.5px}
+.stage .ex{margin-top:8px;font-size:13.5px;color:var(--mut)}
+.cell .d{font-size:13.5px;margin-top:4px}
+footer{color:var(--mut);font-size:13px}
+[hidden]{display:none!important}a.dl{display:inline-block}
+.part2{margin:40px 0 8px;padding:14px 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:18px}.part2 span{display:inline-block;background:#fff;color:var(--acc);border-radius:999px;padding:0 10px;margin-right:8px}
+details.code2{margin:8px 0}details.code2 summary{cursor:pointer;font-weight:700;color:var(--acc)}pre.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;max-height:420px;overflow:auto}
+ol.steps2{margin:4px 0 8px;padding-left:22px}ol.steps2 li{margin:4px 0}
+.exh{margin:18px 0 6px}.exbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.exsub,.exstd,.exdesc{margin:4px 0}.exstd{font-size:14px;color:var(--mut)}
+</style>
+
+<div class="wrap">
+<header>
+ <h1>업무를 조금 가볍게, 프롬프트 모음</h1>
+ <p class="lead">업무와 수업에 바로 써 볼 수 있는 프롬프트 예시를 모았습니다. 평소 쓰시는 AI(ChatGPT, Gemini, Claude 등)에 복사해 붙여 넣고, ○○ 부분과 교과·단원만 선생님 상황에 맞게 바꿔 보세요.</p>
+</header>
+
+<div class="privacy" id="privacy-top">
+ <b>먼저, 개인정보</b>
+ 틀은 AI에게 부탁하고, 학생 정보는 선생님께서 직접 넣어 주세요.
+ <ul>
+  <li>학생 이름·학번·생년월일·연락처가 담긴 파일은 AI에 올리지 않으시길 권합니다.</li>
+  <li>답안을 보여 줘야 할 때는 S01, S02처럼 임의 번호로 바꿔 주세요.</li>
+ </ul>
+</div>
+
+<section id="warmup">
+ <h2>캔바 코드와 직접 짜 보기</h2>
+ <p class="use">캔바 코드에 말로 부탁해 간단한 화면을 만들어 보고, 4칸 공식으로 직접 프롬프트를 써 봅니다.</p>
+ <div class="p"><header><span>캔바 코드에 부탁하기</span><button class="copy">복사</button></header><pre>1번부터 30번 중 한 명을 크게 뽑아 주는 화면을 만들어 줘.
+
+(이어서) 한 번 뽑힌 번호는 다시 안 나오게 해 줘.</pre></div>
+ <div class="p"><header><span>직접 짜 보기 · 4칸 틀</span><button class="copy">복사</button></header><pre>역할: 
+맥락: 
+작업: 
+제약: 
+- </pre></div>
+</section>
+<section id="formula">
+ <h2>프롬프트 4칸 공식</h2>
+ <div class="formula">
+  <div class="cell"><div class="k">역할</div><div class="q">누구처럼 답할까?</div><div class="d">전공·경력·잘 아는 분야</div></div>
+  <div class="cell"><div class="k">맥락</div><div class="q">어떤 상황일까?</div><div class="d">대상·수준·쓰는 장면·가진 자료</div></div>
+  <div class="cell"><div class="k">작업</div><div class="q">무엇을 만들까?</div><div class="d">결과물 하나를 분명하게</div></div>
+  <div class="cell"><div class="k">제약</div><div class="q">어떻게 나와야 할까?</div><div class="d">분량·문체·형식·수준, 꼭 지킬 것과 하지 말 것</div></div>
+ </div>
+ <p class="use">예를 들어 학생의 파이썬 코드에 피드백해 주는 멘토를 만든다면 이렇게 씁니다. 결과가 마음에 들지 않으면 "다시 해 줘" 대신 원하는 조건을 한 줄 더해 보세요.</p>
+ <div class="p"><header><span>4칸 공식 예시: 파이썬 코드 멘토</span><button class="copy">복사</button></header><pre>역할: 너는 고등학생에게 파이썬을 가르쳐 온 프로그래밍 교육 전문가이자, 학생이 스스로 답을 찾게 돕는 코드 멘토야.
+맥락: 고등학교 1학년 정보 수업에서 파이썬을 배운 지 한 달 된 학생이, 직접 짠 코드와 오류 메시지를 붙여 넣고 도움을 요청할 거야.
+작업: 학생이 스스로 코드를 고칠 수 있도록 피드백해 줘.
+제약:
+- 정답 코드는 직접 알려 주지 마.
+- 틀린 부분이 어디쯤인지 힌트 위주로, 한 번에 하나씩만 짚어 줘.
+- 마지막에 &#x27;다시 생각해 볼 질문&#x27;을 하나 남겨 줘.
+- 고1이 이해할 수 있는 쉬운 말로, 5문장 이내, 격려하는 말투로.</pre></div>
+</section>
+
+<section id="stages">
+ <h2>명령에서 맥락으로, 맥락에서 하네스로</h2>
+ <p class="use">같은 코드 멘토도 무엇을 함께 주느냐에 따라 결과가 달라집니다. 한 단계씩 더해 가 보세요.</p>
+ <div class="stages">
+  <div class="stage"><div class="n">1단계 · 프롬프트</div><div class="h">명령하기</div><p>4칸 공식으로 역할·맥락·작업·제약을 분명하게 적어 부탁합니다.</p><div class="ex">"정답은 알려 주지 말고 힌트 위주로, 5문장 이내"</div></div>
+  <div class="stage"><div class="n">2단계 · 컨텍스트</div><div class="h">맥락 주기</div><p>판단의 근거가 되는 자료를 함께 줍니다. AI가 기준을 짐작하지 않게 됩니다.</p><div class="ex">루브릭(채점 기준), 모범 답안, 성취기준, 학교 양식</div></div>
+  <div class="stage"><div class="n">3단계 · 하네스</div><div class="h">규칙을 문서로 고정하기</div><p>지켜야 할 규칙과 자료를 문서로 만들어 프로젝트에 넣어 두면, 매번 같은 기준으로 일합니다.</p><div class="ex">지시문서 · 모범 답안 · 루브릭 · 자주 나오는 오류 모음</div></div>
+ </div>
+ <p class="check">하네스는 말에게 채우는 마구처럼, AI가 정해진 방향으로만 일하도록 잡아 주는 장치라는 뜻입니다.</p>
+</section>
+
+<nav aria-label="예시 바로가기">
+ <a href="#pick">발표자 뽑기</a><a href="#bingo">빙고·낱말퀴즈</a><a href="#check">체크리스트</a><a href="#score">점수 조회</a><a href="#letter">가정통신문</a><a href="#ask">질문 모으기</a>
+</nav>
+
+<section id="pick">
+ <h2>발표자 뽑기 · 모둠 나누기</h2>
+ <p class="use">발표 순서를 정하거나 모둠을 나눌 때 쓰는 작은 웹 도구입니다. 이름은 만들어진 화면에 선생님께서 직접 넣습니다.</p>
+ <div class="p"><header><span>처음 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 교육 현장을 잘 아는 교육공학 전문가이자, 교실에서 바로 쓰는 수업 도구를 만들어 온 웹 개발자야.
+맥락: 고등학교 1학년 30명 수업에서 발표자를 공정하게 뽑을 때 교실 전자칠판에 띄워 쓸 거야. 학생 이름은 개인정보라 너에게 주지 않고, 만들어진 화면에 내가 직접 붙여 넣을게.
+작업: 이름(또는 번호)을 한 줄에 하나씩 붙여 넣으면 &#x27;두구두구&#x27; 효과 뒤에 한 명을 크게 보여 주는 웹페이지를 HTML 파일 하나로 만들어 줘.
+제약:
+- 한 번 뽑힌 학생은 다시 뽑히지 않게 하고, 뽑힌 순서를 화면 아래에 기록하고, &#x27;처음부터&#x27; 버튼을 둬.
+- 교실 뒤에서도 보이도록 이름을 아주 크게 보여 줘.
+- 입력한 명단은 저장하거나 전송하지 말고, 새로고침하면 사라지게 해.
+- 인터넷이 없어도 동작하도록 외부 라이브러리 없이 만들어 줘.</pre></div>
+ <div class="p"><header><span>조건 더하기</span><button class="copy">복사</button></header><pre>모둠 나누기 탭을 추가해 줘. 한 모둠 인원을 정할 수 있게 하고, 남는 학생은 앞 모둠부터 한 명씩 더해 줘.</pre></div>
+</section>
+
+<section id="bingo">
+ <h2>빙고판 · 낱말퀴즈</h2>
+ <p class="use">예시는 통합사회2 「인권보장과 헌법」 영역입니다. 역할의 전공·교과, 단원명, 성취기준, 개념어만 선생님 교과로 바꾸시면 됩니다. 성취기준은 국가교육과정정보센터(ncic.re.kr) 원문을 붙여 넣으시길 권합니다.</p>
+ <div class="p"><header><span>빙고판</span><button class="copy">복사</button></header><pre>역할: 너는 사회교육 전공 박사이자, 고등학교 통합사회를 20년 가르쳐 온 교사야. 2022 개정 교육과정 사회과 성취기준과 과정 중심 평가에 밝은 활동지 개발 전문가이기도 해.
+맥락: 고등학교 1학년 통합사회2 &#x27;인권보장과 헌법&#x27; 영역을 마무리하는 복습 시간(10분)에 쓸 거야. 한 반 30명이 개인 활동지로 해. 관련 성취기준은 다음과 같아.
+[10통사2-01-01] 근대 시민 혁명 등을 통해 확립되어 온 인권의 의미와 변화 양상을 이해하고, 현대 사회에서 주거, 안전, 환경, 문화 등 다양한 영역으로 인권이 확장되고 있는 사례를 조사한다.
+[10통사2-01-02] 인간 존엄성 실현과 인권 보장을 위한 헌법의 역할을 파악하고, 시민의 권익을 보호하기 위한 다양한 시민 참여의 방안을 탐구하고 이를 실천한다.
+작업: 아래 핵심 개념어 16개로 4×4 빙고판 활동지를 만들어 줘. 학생마다 칸 배치가 다른 5종과, 교사가 하나씩 읽어 줄 뜻풀이 목록을 따로 만들어 줘.
+제약:
+- 개념어는 아래 목록만 그대로 쓰고, 새로 만들거나 바꾸지 마.
+- 뜻풀이는 고1이 이해할 수 있는 한 문장으로 쓰고, 정답 용어나 다른 개념어가 뜻풀이에 드러나지 않게 해.
+- 성취기준 범위를 벗어난 내용은 넣지 말고, 사실이 확실하지 않은 부분은 따로 표시해 줘.
+- A4 세로 한 장에 한 판씩 인쇄되는 HTML 파일 하나로, 위쪽에 학번·이름 칸을 둬.
+개념어: 천부인권, 시민혁명, 권리장전, 세계인권선언, 자유권, 평등권, 참정권, 사회권, 청구권, 기본권, 헌법재판소, 헌법소원, 국가인권위원회, 시민불복종, 저항권, 주거권</pre></div>
+ <div class="p"><header><span>낱말퀴즈 (같은 대화에서 이어서)</span><button class="copy">복사</button></header><pre>(같은 대화에서 이어서) 역할과 단원은 그대로 두고, 이번에는 다음 차시 도입 5분에 전시 학습을 확인하는 낱말퀴즈를 만들어 줘.
+작업: 위 개념어에 &#x27;인권지수, 시민참여, 사회적소수자&#x27;를 더한 19개 가운데, 서로 글자를 나눠 쓸 수 있는 단어를 골라 가로세로 낱말퀴즈 문제지와 정답지를 만들어 줘. 10개 내외가 목표이고, 모두 연결되지 않으면 개수를 줄여도 돼.
+제약:
+- 한 칸에 한 글자, 띄어쓰기 없이 써.
+- 단어끼리는 교차하는 칸에서만 만나게 하고, 교차하지 않는 칸이 위아래·옆으로 붙어 새 낱말처럼 보이는 곳이 없게 해.
+- 칸 배치는 코드로 계산해서 HTML로 만들고, ① 교차하는 칸이 두 단어에서 같은 글자인지 ② 같은 단어가 두 번 들어가지 않았는지 ③ 넣지 못한 단어가 무엇인지 표로 보여 줘.
+- 열쇠는 교과서 수준의 정의로 쓰되, 정답이나 다른 정답 단어가 열쇠에 드러나지 않게 하고 글자 수를 표시해.
+- 문제지와 정답지는 각각 A4 한 장으로.</pre></div>
+ <p class="check">낱말퀴즈는 AI가 칸을 잘못 겹치거나 단어를 말없이 빼먹는 일이 잦습니다. 그래서 개수를 고정하지 않고, 겹치는 칸과 빠진 단어를 스스로 확인해 표로 보여 달라고 했습니다. 인쇄 전에 뜻풀이와 칸을 한 번 살펴봐 주세요.</p>
+</section>
+
+<section id="check">
+ <h2>과제 체크리스트 (엑셀 · 구글 시트)</h2>
+ <p class="use">AI가 엑셀 파일을 만들어 주면, 내려받아 구글 드라이브에 올려 구글 시트로 엽니다. 과제 칸을 선택하고 <b>삽입 → 체크박스</b>를 누르면 체크박스가 생기고, 제출 수와 제출률은 자동으로 계산됩니다.</p>
+ <div class="p"><header><span>처음 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 학교 업무를 잘 아는 고등학교 교사이자, 구글 시트와 엑셀 활용 전문가야.
+맥락: 고등학교 한 반(30명)의 수행평가 과제 5개 제출 여부를 확인하려고 해. 파일을 받아 구글 드라이브에 올려 구글 시트로 열어 쓸 거야. 학생 이름은 개인정보라 너에게 주지 않고, 내가 직접 붙여 넣을게.
+작업: 번호, 이름, 과제1~5 제출 칸, 제출 수, 제출률이 있는 체크리스트를 엑셀 파일(.xlsx)로 만들어 줘.
+제약:
+- 과제 칸은 구글 시트에서 체크박스로 쓸 거야. 제출 수와 제출률은 체크된 칸(TRUE)을 세는 함수로 넣고, 이름이 있는 줄에서 체크하지 않은 칸은 연한 빨간색으로 표시해 줘.
+- 맨 아래 줄에는 과제별 제출률을 함수로 계산해 줘.
+- 이름 칸은 비워 두고, 내가 입력할 칸과 함수가 들어간 칸을 색으로 구분해 줘.
+- 구글 시트에서 과제 칸에 체크박스를 넣는 방법도 짧게 알려 줘.</pre></div>
+ <div class="p"><header><span>조건 더하기</span><button class="copy">복사</button></header><pre>과제마다 배점 줄을 추가하고, 과제별 점수를 넣는 &#x27;점수&#x27; 탭을 따로 만들어 합계를 내 줘. 번호는 두 탭이 같이 쓰게 해 줘.</pre></div>
+</section>
+
+<section id="score">
+ <h2>점수 조회 · 등급 구간 점검 (엑셀 · 구글 시트)</h2>
+ <p class="use">학생을 불러 점수를 확인시킬 때 그 학생 점수만 보이게 하는 파일입니다. 빈 틀만 부탁하고, 점수는 선생님께서 직접 넣습니다.</p>
+ <div class="p"><header><span>점수 조회</span><button class="copy">복사</button></header><pre>역할: 너는 학교 성적 업무를 잘 아는 고등학교 교사이자, 구글 시트와 엑셀 함수 전문가야.
+맥락: 고등학교 1학년 한 반 30명의 수행평가(과제 5개, 과제별 배점 있음)를 시트로 관리해. 학생을 한 명씩 불러 점수를 확인시킬 때 다른 학생 점수가 화면에 보이면 안 돼. 학생 정보는 너에게 주지 않을 거야.
+작업: 빈 틀을 엑셀 파일(.xlsx)로 만들어 줘. &#x27;점수&#x27; 탭(번호, 이름, 과제1~5, 합계, 미제출 수, 2행에 배점)과 &#x27;조회&#x27; 탭(번호를 고르면 그 학생의 과제별 점수·배점·제출 여부·합계만 표시).
+제약:
+- 매크로 없이 함수만, 엑셀과 구글 시트에서 모두 동작하는 함수로.
+- 점수 빈칸은 &#x27;미제출&#x27;로 표시하고, 번호는 목록에서 고르게 해 줘.
+- 내가 입력할 칸과 함수가 들어간 칸을 색으로 구분해 줘.</pre></div>
+ <div class="p"><header><span>조건 더하기</span><button class="copy">복사</button></header><pre>&#x27;등급 점검&#x27; 탭을 추가해 줘. 합계로 순위와 동점자 수를 보여 주고, 내가 누적 비율(%)을 직접 입력하면 등급 경계에 동점자가 걸린 학생을 &#x27;확인 필요&#x27;로 표시해 줘. 등급 비율은 학교마다 다르니 칸을 비워 두고, 이 탭은 참고용이라는 안내 문구를 넣어 줘.</pre></div>
+ <p class="check">이 표는 미리 살펴보는 참고용이고, 실제 성적 처리는 학교 성적관리규정을 따릅니다.</p>
+</section>
+
+<section id="letter">
+ <h2>가정통신문</h2>
+ <p class="use">마지막 제약 덕분에 AI가 빈칸을 짐작으로 채우지 않고 먼저 물어봅니다.</p>
+ <div class="p"><header><span>본문 쓰기</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교 교무 행정과 학부모 소통 문서를 20년간 써 온 부장교사야. 공문서 작성 원칙과 학부모가 읽기 쉬운 문체를 잘 알아.
+맥락: 1학년 학부모님께 학교폭력 예방 교육(사이버폭력 중심) 안내 가정통신문을 보내려고 해.
+작업: 아래 내용으로 가정통신문 본문을 써 줘. 순서는 인사말, 안내 목적, 세부 사항, 가정 협조 당부, 맺음말이야.
+제약:
+- 공손하고 간결한 문체로 A4 한 장 분량.
+- 세부 사항은 일시·대상·장소·내용 순서의 번호 목록으로.
+- 담당 교사 개인 연락처와 학생 이름은 넣지 마. 신고 번호 같은 사실 정보는 확인된 것만 써.
+- 빠진 정보가 있으면 쓰기 전에 나에게 먼저 질문해 줘.
+내용: (안내할 내용을 적어 주세요)</pre></div>
+ <div class="p"><header><span>한글 파일까지 한 번에 (빈 양식 hwpx 첨부 · 한글 스킬이 있을 때)</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교 교무 행정과 학부모 소통 문서를 20년간 써 온 부장교사야. 공문서 작성 원칙과 학부모가 읽기 쉬운 문체를 잘 알아.
+맥락: 1학년 학부모님께 학교폭력 예방 교육(사이버폭력 중심) 안내 가정통신문을 보내려고 해.
+작업: 아래 내용으로 가정통신문 본문을 써서, 첨부한 학교 양식(hwpx)에 그대로 채워 한글 파일로 만들어 줘. 순서는 인사말, 안내 목적, 세부 사항, 가정 협조 당부, 맺음말이야.
+제약:
+- 공손하고 간결한 문체로 A4 한 장 분량.
+- 세부 사항은 일시·대상·장소·내용 순서의 번호 목록으로.
+- 양식의 머리표, 제목 칸, 날짜, 학교장 줄은 그대로 두고 본문과 제목만 채워.
+- 담당 교사 개인 연락처와 학생 이름은 넣지 마. 신고 번호 같은 사실 정보는 확인된 것만 써.
+- 빠진 정보가 있으면 쓰기 전에 나에게 먼저 질문해 줘.
+내용: (안내할 내용을 적어 주세요)</pre></div>
+ <div class="p"><header><span>양식을 프로젝트에 넣어 둔 다음부터</span><button class="copy">복사</button></header><pre>가정통신문 만들자. ○○ 안내다. (내용만 적어 주세요)</pre></div>
+ <p class="check">양식은 한글에서 「다른 이름으로 저장 → HWPX」로 저장해 첨부하세요. 양식이 복잡하면 모양이 틀어질 수 있으니 꼭 열어서 확인해 주세요. 학교 주소·대표 전화는 공개 정보라 괜찮고, 학생 명단이나 학부모 정보는 넣지 않습니다.</p>
+</section>
+
+<section id="ask">
+ <h2>학생 질문 모으기 (구글 앱스크립트)</h2>
+ <p class="use">학생이 직접 입력하고 선생님은 구글 시트로 모아 보는 일에는 앱스크립트가 잘 맞습니다. 처음 쓰실 때는 꼭 미리 한 번 테스트해 보세요.</p>
+ <div class="p"><header><span>처음 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 교육 현장을 잘 아는 구글 Apps Script 개발자야. 코딩을 모르는 교사도 따라 할 수 있게 설명하는 데 익숙해.
+맥락: 고등학교 수업에서 학생들이 수업 중 궁금한 점을 질문으로 남기면, 내가 구글 시트에서 모아 보고 다음 시간에 답해 주려고 해.
+작업: 학생이 번호와 질문을 입력해 제출하면 구글 시트에 제출 시각·번호·질문이 한 줄씩 쌓이는 간단한 웹앱을 Apps Script로 만들어 줘(Code.gs와 index.html).
+제약:
+- 학생 이름은 받지 말고 번호만 받아.
+- 제출하면 &#x27;질문이 전달되었습니다&#x27;라고 보여 주고 입력창을 비워 줘.
+- 웹앱 배포 방법과 학생에게 링크를 주는 방법을 처음 쓰는 교사도 따라 할 수 있게 순서대로 설명해 줘.</pre></div>
+ <p class="check">더 나아가 자료 수집 → 질문·채점 기준 → 학생 활동지 → AI 채점 초안까지 이어지는 수업 도우미도 만들 수 있습니다. 이때도 AI에 보내는 내용에는 이름을 빼고 번호만 넣어 주세요.</p>
+</section>
+
+
+
+
+
+<div class="part2"><span>2부 · 3부</span> 기록이 쌓이는 웹앱 · 내 교과 수업자료</div>
+<nav aria-label="2부 바로가기"><a href="#qbox">질문함</a><a href="#web2">한 단계 더: 출석·진도</a><a href="#restyle">화면 고치기</a><a href="#helper">수업 도우미</a><a href="#mine">내 교과 자료</a></nav>
+<section id="qbox">
+ <h2>2부 · 질문함 (구글 앱스크립트)</h2>
+ <p class="use">질문을 적고 보내면 <b>내 구글 시트</b>의 ‘질문’ 탭에 받은 시간과 함께 한 줄씩 쌓이는 아주 간단한 웹앱입니다. 이름은 받지 않습니다.</p>
+ <ol class="steps2"><li>구글 드라이브에서 새 구글 시트를 만들고, 시트 안에서 <b>확장 프로그램 → Apps Script</b></li><li>Code.gs 내용을 모두 지우고 아래 Code.gs를 붙여 넣기 · <b>＋ → HTML</b>로 이름 <b>Index</b> 파일을 만들어 아래 Index.html 붙여 넣기 · 저장</li><li>함수 목록에서 <b>setup</b>을 골라 실행하고 권한 허용 (고급 → 안전하지 않음으로 이동 → 허용)</li><li><b>배포 → 새 배포 → 웹 앱</b> · 실행: <b>나</b> · 액세스: <b>모든 사용자</b> → 배포 → 웹 앱 URL 복사</li><li>URL을 열어 질문을 보내고, 시트의 ‘질문’ 탭에 한 줄 생겼는지 확인</li></ol>
+ <p class="use">학교 구글 계정은 관리자 설정에 따라 ‘모든 사용자’가 보이지 않을 수 있습니다. 그때는 개인 구글 계정으로 해 보세요. 코드를 고친 뒤에는 <b>배포 → 배포 관리 → 수정 → 새 버전 → 배포</b>를 눌러야 반영됩니다.</p>
+ <h3>질문함을 만든 프롬프트</h3>
+ <p class="use">같은 프롬프트라도 AI는 매번 조금씩 다른 코드를 만듭니다. 처음 실행할 함수는 AI가 알려 준 이름을 쓰고, 막히면 아래 제 코드를 그대로 붙여 넣으세요.</p>
+ <div class="p"><header><span>질문함 프롬프트 (4칸)</span><button class="copy">복사</button></header><pre>역할: 너는 구글 앱스크립트로 학교 업무 웹앱을 만들어 온 개발자야.
+맥락: 연수나 수업 중에 질문을 받고 싶어. 참여자는 휴대폰으로 들어오고, 이름은 받지 않을 거야. 나는 코딩을 잘 몰라.
+작업: 구글 시트에 붙어 있는 앱스크립트 웹앱을 Code.gs와 Index.html 두 파일로 만들어 줘.
+- 화면에는 질문을 적는 칸과 보내기 버튼 하나만.
+- 보내면 시트의 &#x27;질문&#x27; 탭에 받은 시간과 질문이 한 줄씩 쌓이게 해 줘.
+- setup 함수를 처음 한 번 실행하면 &#x27;질문&#x27; 탭과 머리글을 만들어 줘.
+제약:
+- 빈 질문과 500자가 넘는 질문은 받지 않기.
+- 여러 사람이 동시에 보내도 꼬이지 않게.
+- 휴대폰에서 보기 좋게.
+- 각 파일을 어디에 붙여 넣고, 처음에 어떤 함수를 실행하고, 어떻게 배포하는지 순서대로 알려 줘.</pre></div>
+ <details class="code2"><summary>Code.gs 코드 보기</summary><div class="p"><header><span>Code.gs</span><button class="copy">복사</button></header><pre class="mono">// 질문함 웹앱 - 구글 시트에 붙은 앱스크립트
+// 처음 한 번: 함수 목록에서 setup을 골라 실행하세요.
+
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(&#x27;질문&#x27;);
+  if (!sh) {
+    sh = ss.insertSheet(&#x27;질문&#x27;);
+    sh.appendRow([&#x27;받은 시간&#x27;, &#x27;질문&#x27;]);
+  }
+  return &#x27;준비 완료&#x27;;
+}
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile(&#x27;Index&#x27;)
+    .setTitle(&#x27;질문함&#x27;)
+    .addMetaTag(&#x27;viewport&#x27;, &#x27;width=device-width, initial-scale=1&#x27;);
+}
+
+function addQuestion(text) {
+  text = String(text || &#x27;&#x27;).trim();
+  if (!text) throw new Error(&#x27;질문을 적어 주세요.&#x27;);
+  if (text.length &gt; 500) throw new Error(&#x27;500자 이내로 적어 주세요.&#x27;);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    setup();
+    SpreadsheetApp.getActiveSpreadsheet().getSheetByName(&#x27;질문&#x27;).appendRow([new Date(), text]);
+  } finally {
+    lock.releaseLock();
+  }
+  return &#x27;질문이 전달되었습니다. 고맙습니다!&#x27;;
+}
+</pre></div></details>
+ <details class="code2"><summary>Index.html 코드 보기</summary><div class="p"><header><span>Index.html</span><button class="copy">복사</button></header><pre class="mono">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;base target=&quot;_top&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;
+  body { font-family: &quot;Malgun Gothic&quot;, sans-serif; background: #f4f7f6; margin: 0; padding: 24px; }
+  .box { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  h1 { margin: 0 0 6px; font-size: 26px; color: #1f6f5c; }
+  p { margin: 0 0 16px; color: #555; }
+  textarea { width: 100%; box-sizing: border-box; height: 140px; font-size: 18px; padding: 12px; border: 1px solid #ccd; border-radius: 10px; }
+  button { margin-top: 12px; width: 100%; font-size: 20px; padding: 14px; border: 0; border-radius: 10px; background: #1f6f5c; color: #fff; cursor: pointer; }
+  button:disabled { background: #9bb; }
+  #msg { margin-top: 14px; font-size: 17px; min-height: 24px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;box&quot;&gt;
+  &lt;h1&gt;질문함&lt;/h1&gt;
+  &lt;p&gt;궁금한 점을 적어 주세요. 이름은 적지 않아도 됩니다.&lt;/p&gt;
+  &lt;textarea id=&quot;q&quot; maxlength=&quot;500&quot; placeholder=&quot;질문을 적어 주세요&quot;&gt;&lt;/textarea&gt;
+  &lt;button id=&quot;send&quot;&gt;보내기&lt;/button&gt;
+  &lt;div id=&quot;msg&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  const q = document.getElementById(&#x27;q&#x27;), btn = document.getElementById(&#x27;send&#x27;), msg = document.getElementById(&#x27;msg&#x27;);
+  btn.onclick = function () {
+    const text = q.value.trim();
+    if (!text) { msg.textContent = &#x27;질문을 적어 주세요.&#x27;; return; }
+    btn.disabled = true; msg.textContent = &#x27;보내는 중…&#x27;;
+    google.script.run
+      .withSuccessHandler(function (r) { msg.textContent = r; q.value = &#x27;&#x27;; btn.disabled = false; })
+      .withFailureHandler(function (e) { msg.textContent = &#x27;오류: &#x27; + e.message; btn.disabled = false; })
+      .addQuestion(text);
+  };
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></div></details>
+ <div class="p"><header><span>화면 바꾸기</span><button class="copy">복사</button></header><pre>제목을 &#x27;○○ 수업 질문함&#x27;으로 바꾸고, 보내기 버튼을 초록색으로 해 줘.
+Index.html만 고쳐서 전체를 다시 줘.</pre></div>
+</section>
+<section id="web2">
+ <h2>한 단계 더 · 이동수업 출석·진도 체크</h2>
+ <p class="use">웹앱은 세 부분으로 움직입니다. <b>화면</b>(Index.html)에서 고르고 누르면, <b>처리</b>(Code.gs)가 구글 서버에서 값을 확인하고, <b>저장</b>(구글 시트)에 한 줄씩 쌓입니다. 학생 이름은 받지 않고 학번만 기록합니다.</p>
+ <ol class="steps2"><li>구글 시트를 만들고 <b>확장 프로그램 → Apps Script</b></li><li>Code.gs에 아래 코드를 붙여 넣고, <b>＋ → HTML</b>로 <b>Index</b> 파일을 만들어 아래 코드를 붙여 넣기</li><li>함수 목록에서 <b>setup</b>을 골라 실행하고 권한 허용 (체크 칸이 있으면 모두 선택)</li><li><b>배포 → 새 배포 → 웹 앱</b>, 실행: 나, 액세스: 나만</li><li>나온 /exec 주소를 휴대폰이나 태블릿에서 열어 기록해 보기</li></ol>
+ <h3 id="att-prompt">출석·진도 앱을 만든 프롬프트</h3>
+ <p class="use">같은 프롬프트라도 AI는 매번 조금씩 다른 코드를 만듭니다. 처음 실행할 함수는 AI가 알려 준 이름을 쓰고, 막히면 아래 제 코드를 그대로 붙여 넣으세요.</p>
+ <div class="p"><header><span>출석·진도 앱 프롬프트 (4칸)</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교 수업 운영을 잘 아는 교사이자, 구글 앱스크립트로 학교 업무 웹앱을 만들어 온 개발자야.
+맥락: 이동수업에서 반·날짜·교시·차시별로 출결과 진도를 기록하려고 해. 교실 PC, 태블릿, 휴대폰에서 같은 기록을 이어 써야 하고, 학생 이름은 쓰지 않고 학번만 쓸 거야. 나는 코딩을 잘 몰라.
+작업: 구글 시트에 붙어 있는 앱스크립트 웹앱을 Code.gs와 Index.html 두 파일로 만들어 줘.
+- setup 함수를 처음 한 번 실행하면 시트 세 개(명단, 진도계획, 수업기록)를 만들고, 가상 학번(1-1반 10101~10112, 1-2반 10201~10212)과 10차시 진도계획을 넣어 줘.
+- 화면에서 반, 날짜, 교시(1~9), 차시를 고르고, 학번 버튼을 누를 때마다 결석 → 지각 → 출석으로 바뀌게 해 줘. 메모 칸도 하나.
+- 저장하면 처리 쪽에서 명단에 있는 반·학번인지, 날짜와 교시가 맞는지 확인한 뒤 수업기록 시트에 한 줄을 더하고, 반별 진도 현황을 화면 아래에 보여 줘.
+제약:
+- 반 이름 &#x27;1-1&#x27;이 날짜로 바뀌지 않게 해당 열은 글자 형식으로 저장해 줘.
+- 여러 사람이 동시에 저장해도 꼬이지 않게 해 줘.
+- 휴대폰에서도 버튼이 크게 보이게.
+- 각 파일을 어디에 붙여 넣고, 처음에 어떤 함수를 실행하고, 어떻게 배포하는지 순서대로 알려 줘.</pre></div>
+<details class="code2"><summary>Code.gs 코드 보기</summary><div class="p"><header><span>Code.gs</span><button class="copy">복사</button></header><pre class="mono">/**
+ * 이동수업 출석·진도 체크 (연수 실습용)
+ * - 화면(Index.html) → 처리(이 파일) → 저장(구글 시트)
+ * - 학생 이름은 받지 않습니다. 학번만 씁니다. (실습은 가상 학번)
+ * 처음 한 번: 함수 목록에서 &#x27;setup&#x27; 선택 → 실행 → 권한 허용
+ */
+
+const SHEETS = {
+  roster: &#x27;명단&#x27;,      // 반, 학번
+  plan:   &#x27;진도계획&#x27;,  // 차시, 주제
+  log:    &#x27;수업기록&#x27;   // 기록시각, 날짜, 반, 교시, 차시, 주제, 결석, 지각, 메모
+};
+
+// 웹앱 주소로 들어오면 화면을 보여 줍니다.
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile(&#x27;Index&#x27;)
+    .setTitle(&#x27;이동수업 출석·진도 체크&#x27;)
+    .addMetaTag(&#x27;viewport&#x27;, &#x27;width=device-width, initial-scale=1&#x27;);
+}
+
+// [처음 설정] 한 번만 실행: 시트 세 개와 가상 예시를 만듭니다.
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  PropertiesService.getScriptProperties().setProperty(&#x27;SHEET_ID&#x27;, ss.getId());
+
+  const roster = getOrMake_(ss, SHEETS.roster, [&#x27;반&#x27;, &#x27;학번&#x27;]);
+  roster.getRange(&#x27;A:B&#x27;).setNumberFormat(&#x27;@&#x27;);   // &#x27;1-1&#x27;이 날짜로 바뀌지 않게 글자로 저장
+  if (roster.getLastRow() &lt; 2) {
+    const rows = [];
+    [&#x27;1-1&#x27;, &#x27;1-2&#x27;].forEach(function (ban, b) {
+      for (let n = 1; n &lt;= 12; n++) rows.push([ban, String(10000 + (b + 1) * 100 + n)]);  // 10101~, 10201~
+    });
+    roster.getRange(2, 1, rows.length, 2).setValues(rows);
+  }
+
+  const plan = getOrMake_(ss, SHEETS.plan, [&#x27;차시&#x27;, &#x27;주제&#x27;]);
+  if (plan.getLastRow() &lt; 2) {
+    const topics = [&#x27;단원 열기&#x27;, &#x27;핵심 개념 1&#x27;, &#x27;핵심 개념 2&#x27;, &#x27;모둠 활동&#x27;, &#x27;중간 점검&#x27;,
+                    &#x27;핵심 개념 3&#x27;, &#x27;자료 탐구&#x27;, &#x27;발표 준비&#x27;, &#x27;발표&#x27;, &#x27;단원 정리&#x27;];
+    plan.getRange(2, 1, topics.length, 2).setValues(topics.map(function (t, i) { return [i + 1, t]; }));
+  }
+
+  const log = getOrMake_(ss, SHEETS.log, [&#x27;기록시각&#x27;, &#x27;날짜&#x27;, &#x27;반&#x27;, &#x27;교시&#x27;, &#x27;차시&#x27;, &#x27;주제&#x27;, &#x27;결석&#x27;, &#x27;지각&#x27;, &#x27;메모&#x27;]);
+  log.getRange(&#x27;B:C&#x27;).setNumberFormat(&#x27;@&#x27;);      // 날짜·반은 글자 그대로
+  log.getRange(&#x27;G:H&#x27;).setNumberFormat(&#x27;@&#x27;);      // 결석·지각 학번 목록도 글자 그대로
+  return &#x27;처음 설정을 마쳤습니다. 이제 배포해 주세요.&#x27;;
+}
+
+// [불러오기] 화면을 열 때 필요한 자료를 한 번에 보냅니다.
+function loadData() {
+  const ss = book_();
+  const roster = values_(ss, SHEETS.roster);
+  const bans = {};
+  roster.forEach(function (r) {
+    const ban = String(r[0]).trim(), id = String(r[1]).trim();
+    if (!ban || !id) return;
+    (bans[ban] = bans[ban] || []).push(id);
+  });
+  const plan = values_(ss, SHEETS.plan).map(function (r) { return { 차시: Number(r[0]), 주제: String(r[1]) }; })
+    .filter(function (p) { return p.차시 &gt; 0; });
+  return { 반목록: bans, 진도계획: plan, 현황: progress_(ss) };
+}
+
+// [저장] &#x27;저장&#x27; 버튼을 누르면 여기로 옵니다. 값을 확인한 뒤 시트에 한 줄 더합니다.
+function saveRecord(rec) {
+  const ss = book_();
+  const bans = loadData().반목록;
+  const ban = String(rec &amp;&amp; rec.반 || &#x27;&#x27;).trim();
+  if (!bans[ban]) throw new Error(&#x27;명단에 없는 반입니다: &#x27; + ban);
+
+  const 차시 = Number(rec.차시);
+  const plan = values_(ss, SHEETS.plan);
+  const row = plan.filter(function (r) { return Number(r[0]) === 차시; })[0];
+  if (!row) throw new Error(&#x27;진도계획에 없는 차시입니다: &#x27; + rec.차시);
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(rec.날짜 || &#x27;&#x27;))) throw new Error(&#x27;날짜 형식이 맞지 않습니다.&#x27;);
+  const 교시 = Number(rec.교시);
+  if (!(교시 &gt;= 1 &amp;&amp; 교시 &lt;= 9)) throw new Error(&#x27;교시는 1~9 사이로 골라 주세요.&#x27;);
+
+  // 명단에 있는 학번만 남깁니다.
+  const ok = function (list) {
+    return (list || []).map(String).filter(function (id) { return bans[ban].indexOf(id) &gt;= 0; });
+  };
+  const 결석 = ok(rec.결석), 지각 = ok(rec.지각).filter(function (id) { return 결석.indexOf(id) &lt; 0; });
+  const 메모 = String(rec.메모 || &#x27;&#x27;).slice(0, 200);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    ss.getSheetByName(SHEETS.log).appendRow([
+      new Date(), rec.날짜, ban, 교시, 차시, String(row[1]), 결석.join(&#x27;, &#x27;), 지각.join(&#x27;, &#x27;), 메모
+    ]);
+  } finally {
+    lock.releaseLock();
+  }
+  return progress_(ss);
+}
+
+// 반별로 마지막 차시와 최근 기록 5개를 정리합니다.
+function progress_(ss) {
+  const logs = values_(ss, SHEETS.log);
+  const byBan = {};
+  logs.forEach(function (r) {
+    const ban = String(r[2]);
+    const item = { 날짜: fmt_(r[1]), 교시: Number(r[3]), 차시: Number(r[4]), 주제: String(r[5]),
+                   결석: String(r[6] || &#x27;&#x27;), 지각: String(r[7] || &#x27;&#x27;), 메모: String(r[8] || &#x27;&#x27;) };
+    const b = byBan[ban] = byBan[ban] || { 마지막차시: 0, 기록수: 0, 최근: [] };
+    b.기록수++;
+    b.마지막차시 = Math.max(b.마지막차시, item.차시);
+    b.최근.unshift(item);
+  });
+  Object.keys(byBan).forEach(function (k) { byBan[k].최근 = byBan[k].최근.slice(0, 5); });
+  return byBan;
+}
+
+// ---- 도우미 함수 ----
+function book_() {
+  const id = PropertiesService.getScriptProperties().getProperty(&#x27;SHEET_ID&#x27;);
+  if (!id) throw new Error(&#x27;먼저 편집기에서 setup 함수를 실행해 주세요.&#x27;);
+  return SpreadsheetApp.openById(id);
+}
+function getOrMake_(ss, name, header) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight(&#x27;bold&#x27;);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function values_(ss, name) {
+  const sh = ss.getSheetByName(name);
+  if (!sh || sh.getLastRow() &lt; 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+}
+function fmt_(v) {
+  if (Object.prototype.toString.call(v) === &#x27;[object Date]&#x27;) return Utilities.formatDate(v, Session.getScriptTimeZone(), &#x27;yyyy-MM-dd&#x27;);
+  return String(v);
+}
+</pre></div></details>
+ <details class="code2"><summary>Index.html 코드 보기</summary><div class="p"><header><span>Index.html</span><button class="copy">복사</button></header><pre class="mono">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;base target=&quot;_top&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;style&gt;
+  :root { --ink:#1f2a37; --sub:#5b6776; --line:#dfe4ea; --bg:#f4f6f8; --card:#fff;
+          --main:#1f6f5c; --main-soft:#e3f1ec; --absent:#d6455d; --late:#e09a1a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:&quot;Noto Sans KR&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif; font-size:16px; }
+  header { background:var(--main); color:#fff; padding:18px 20px; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:4px 0 0; font-size:14px; opacity:.85; }
+  main { max-width:880px; margin:0 auto; padding:16px; display:grid; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .card h2 { margin:0 0 12px; font-size:17px; }
+  .row { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  label { display:block; font-size:13px; color:var(--sub); margin-bottom:4px; }
+  select, input, textarea { width:100%; font:inherit; padding:12px; border:1px solid var(--line);
+         border-radius:10px; background:#fff; color:var(--ink); }
+  .topic { margin-top:8px; font-size:14px; color:var(--sub); }
+  .count { display:flex; gap:14px; font-size:14px; margin-bottom:10px; color:var(--sub); }
+  .count b { color:var(--ink); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px,1fr)); gap:8px; }
+  .sid { padding:14px 4px; border:1px solid var(--line); border-radius:10px; background:#fff;
+         font:inherit; font-weight:700; cursor:pointer; }
+  .sid small { display:block; font-weight:400; font-size:12px; color:var(--sub); }
+  .sid.absent { background:var(--absent); border-color:var(--absent); color:#fff; }
+  .sid.late { background:var(--late); border-color:var(--late); color:#fff; }
+  .sid.absent small, .sid.late small { color:#fff; }
+  .hint { font-size:13px; color:var(--sub); margin:8px 0 0; }
+  .save { width:100%; padding:16px; font:inherit; font-size:18px; font-weight:700; border:0;
+          border-radius:12px; background:var(--main); color:#fff; cursor:pointer; }
+  .save:disabled { opacity:.5; }
+  #msg { min-height:22px; margin-top:8px; font-size:14px; }
+  #msg.err { color:var(--absent); }
+  .bar { height:10px; background:var(--main-soft); border-radius:99px; overflow:hidden; margin:6px 0 2px; }
+  .bar i { display:block; height:100%; background:var(--main); width:0; }
+  .ban { margin-bottom:12px; }
+  ul { list-style:none; padding:0; margin:8px 0 0; }
+  li { border-top:1px solid var(--line); padding:8px 0; font-size:14px; }
+  li .meta { color:var(--sub); font-size:13px; }
+  @media (max-width:640px) { .row { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;이동수업 출석·진도 체크&lt;/h1&gt;
+  &lt;p&gt;학생 이름은 받지 않고 학번만 기록합니다.&lt;/p&gt;
+&lt;/header&gt;
+&lt;main&gt;
+  &lt;section class=&quot;card&quot;&gt;
+    &lt;h2&gt;오늘 수업&lt;/h2&gt;
+    &lt;div class=&quot;row&quot;&gt;
+      &lt;div&gt;&lt;label for=&quot;ban&quot;&gt;반&lt;/label&gt;&lt;select id=&quot;ban&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;date&quot;&gt;날짜&lt;/label&gt;&lt;input id=&quot;date&quot; type=&quot;date&quot;&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;period&quot;&gt;교시&lt;/label&gt;&lt;select id=&quot;period&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;lesson&quot;&gt;차시&lt;/label&gt;&lt;select id=&quot;lesson&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;topic&quot; id=&quot;topic&quot;&gt;&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;card&quot;&gt;
+    &lt;h2&gt;출석&lt;/h2&gt;
+    &lt;div class=&quot;count&quot;&gt;출석 &lt;b id=&quot;cP&quot;&gt;0&lt;/b&gt; · 결석 &lt;b id=&quot;cA&quot;&gt;0&lt;/b&gt; · 지각 &lt;b id=&quot;cL&quot;&gt;0&lt;/b&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid&quot; id=&quot;grid&quot;&gt;&lt;/div&gt;
+    &lt;p class=&quot;hint&quot;&gt;학번을 누를 때마다 출석 → 결석 → 지각 → 출석으로 바뀝니다.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;card&quot;&gt;
+    &lt;h2&gt;메모&lt;/h2&gt;
+    &lt;textarea id=&quot;memo&quot; rows=&quot;3&quot; maxlength=&quot;200&quot; placeholder=&quot;예: 3번 활동까지 진행, 다음 시간 발표부터 (학생 이름은 적지 말아 주세요)&quot;&gt;&lt;/textarea&gt;
+    &lt;button class=&quot;save&quot; id=&quot;save&quot; type=&quot;button&quot;&gt;저장&lt;/button&gt;
+    &lt;div id=&quot;msg&quot;&gt;&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;card&quot;&gt;
+    &lt;h2&gt;반별 진도&lt;/h2&gt;
+    &lt;div id=&quot;status&quot;&gt;&lt;/div&gt;
+    &lt;h2 style=&quot;margin-top:14px&quot;&gt;최근 기록 &lt;span id=&quot;recentBan&quot; style=&quot;font-weight:400;color:var(--sub)&quot;&gt;&lt;/span&gt;&lt;/h2&gt;
+    &lt;ul id=&quot;recent&quot;&gt;&lt;/ul&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+  var DATA = null;          // 서버에서 받은 자료
+  var mark = {};            // 학번 → &#x27;absent&#x27; | &#x27;late&#x27;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, text, cls) {           // 사용자 입력은 항상 textContent로 넣습니다.
+    var e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function today() {
+    var d = new Date(), p = function (n) { return (n &lt; 10 ? &#x27;0&#x27; : &#x27;&#x27;) + n; };
+    return d.getFullYear() + &#x27;-&#x27; + p(d.getMonth() + 1) + &#x27;-&#x27; + p(d.getDate());
+  }
+  function say(text, isErr) { $(&#x27;msg&#x27;).textContent = text; $(&#x27;msg&#x27;).className = isErr ? &#x27;err&#x27; : &#x27;&#x27;; }
+
+  function fillSelect(sel, items) {
+    sel.innerHTML = &#x27;&#x27;;
+    items.forEach(function (it) { var o = el(&#x27;option&#x27;, it[1]); o.value = it[0]; sel.appendChild(o); });
+  }
+
+  function drawLesson() {
+    var ban = $(&#x27;ban&#x27;).value, st = DATA.현황[ban];
+    var next = Math.min((st ? st.마지막차시 : 0) + 1, DATA.진도계획.length);
+    fillSelect($(&#x27;lesson&#x27;), DATA.진도계획.map(function (p) { return [p.차시, p.차시 + &#x27;차시&#x27;]; }));
+    $(&#x27;lesson&#x27;).value = next;
+    drawTopic();
+  }
+  function drawTopic() {
+    var n = Number($(&#x27;lesson&#x27;).value);
+    var p = DATA.진도계획.filter(function (x) { return x.차시 === n; })[0];
+    $(&#x27;topic&#x27;).textContent = p ? &#x27;주제: &#x27; + p.주제 : &#x27;&#x27;;
+  }
+
+  function drawGrid() {
+    mark = {};
+    var g = $(&#x27;grid&#x27;); g.innerHTML = &#x27;&#x27;;
+    (DATA.반목록[$(&#x27;ban&#x27;).value] || []).forEach(function (id) {
+      var b = el(&#x27;button&#x27;, null, &#x27;sid&#x27;); b.type = &#x27;button&#x27;;
+      b.appendChild(document.createTextNode(id));
+      var s = el(&#x27;small&#x27;, &#x27;출석&#x27;); b.appendChild(s);
+      b.onclick = function () {
+        var now = mark[id], nxt = !now ? &#x27;absent&#x27; : now === &#x27;absent&#x27; ? &#x27;late&#x27; : null;
+        if (nxt) mark[id] = nxt; else delete mark[id];
+        b.className = &#x27;sid&#x27; + (nxt ? &#x27; &#x27; + nxt : &#x27;&#x27;);
+        s.textContent = nxt === &#x27;absent&#x27; ? &#x27;결석&#x27; : nxt === &#x27;late&#x27; ? &#x27;지각&#x27; : &#x27;출석&#x27;;
+        count();
+      };
+      g.appendChild(b);
+    });
+    count();
+  }
+  function count() {
+    var all = (DATA.반목록[$(&#x27;ban&#x27;).value] || []).length, a = 0, l = 0;
+    Object.keys(mark).forEach(function (k) { if (mark[k] === &#x27;absent&#x27;) a++; else l++; });
+    $(&#x27;cP&#x27;).textContent = all - a - l; $(&#x27;cA&#x27;).textContent = a; $(&#x27;cL&#x27;).textContent = l;
+  }
+
+  function drawStatus() {
+    var box = $(&#x27;status&#x27;); box.innerHTML = &#x27;&#x27;;
+    var total = DATA.진도계획.length;
+    Object.keys(DATA.반목록).forEach(function (ban) {
+      var st = DATA.현황[ban] || { 마지막차시: 0, 기록수: 0, 최근: [] };
+      var d = el(&#x27;div&#x27;, null, &#x27;ban&#x27;);
+      d.appendChild(el(&#x27;div&#x27;, ban + &#x27; · &#x27; + st.마지막차시 + &#x27; / &#x27; + total + &#x27;차시 (기록 &#x27; + st.기록수 + &#x27;건)&#x27;));
+      var bar = el(&#x27;div&#x27;, null, &#x27;bar&#x27;), fill = el(&#x27;i&#x27;);
+      fill.style.width = (total ? Math.round(st.마지막차시 / total * 100) : 0) + &#x27;%&#x27;;
+      bar.appendChild(fill); d.appendChild(bar); box.appendChild(d);
+    });
+    var ban = $(&#x27;ban&#x27;).value, list = $(&#x27;recent&#x27;); list.innerHTML = &#x27;&#x27;;
+    $(&#x27;recentBan&#x27;).textContent = ban;
+    var rec = (DATA.현황[ban] || { 최근: [] }).최근;
+    if (!rec.length) list.appendChild(el(&#x27;li&#x27;, &#x27;아직 기록이 없습니다.&#x27;));
+    rec.forEach(function (r) {
+      var li = el(&#x27;li&#x27;);
+      li.appendChild(el(&#x27;div&#x27;, r.차시 + &#x27;차시 · &#x27; + r.주제));
+      li.appendChild(el(&#x27;div&#x27;, r.날짜 + &#x27; &#x27; + r.교시 + &#x27;교시 · 결석 &#x27; + (r.결석 || &#x27;없음&#x27;) + &#x27; · 지각 &#x27; + (r.지각 || &#x27;없음&#x27;), &#x27;meta&#x27;));
+      if (r.메모) li.appendChild(el(&#x27;div&#x27;, r.메모, &#x27;meta&#x27;));
+      list.appendChild(li);
+    });
+  }
+
+  function save() {
+    var rec = {
+      반: $(&#x27;ban&#x27;).value, 날짜: $(&#x27;date&#x27;).value, 교시: Number($(&#x27;period&#x27;).value), 차시: Number($(&#x27;lesson&#x27;).value),
+      결석: Object.keys(mark).filter(function (k) { return mark[k] === &#x27;absent&#x27;; }),
+      지각: Object.keys(mark).filter(function (k) { return mark[k] === &#x27;late&#x27;; }),
+      메모: $(&#x27;memo&#x27;).value
+    };
+    $(&#x27;save&#x27;).disabled = true; say(&#x27;저장하는 중입니다...&#x27;);
+    google.script.run
+      .withSuccessHandler(function (st) {
+        DATA.현황 = st; $(&#x27;memo&#x27;).value = &#x27;&#x27;; $(&#x27;save&#x27;).disabled = false;
+        say(&#x27;저장했습니다. 시트의 「수업기록」에서도 확인할 수 있습니다.&#x27;);
+        drawGrid(); drawLesson(); drawStatus();
+      })
+      .withFailureHandler(function (e) { $(&#x27;save&#x27;).disabled = false; say(&#x27;저장하지 못했습니다: &#x27; + e.message, true); })
+      .saveRecord(rec);
+  }
+
+  function start() {
+    $(&#x27;date&#x27;).value = today();
+    fillSelect($(&#x27;period&#x27;), [1,2,3,4,5,6,7,8,9].map(function (n) { return [n, n + &#x27;교시&#x27;]; }));
+    say(&#x27;불러오는 중입니다...&#x27;);
+    google.script.run
+      .withSuccessHandler(function (d) {
+        DATA = d; say(&#x27;&#x27;);
+        var bans = Object.keys(d.반목록);
+        if (!bans.length) { say(&#x27;명단 시트에 반과 학번을 먼저 넣어 주세요.&#x27;, true); return; }
+        fillSelect($(&#x27;ban&#x27;), bans.map(function (b) { return [b, b]; }));
+        drawGrid(); drawLesson(); drawStatus();
+      })
+      .withFailureHandler(function (e) { say(&#x27;불러오지 못했습니다: &#x27; + e.message, true); })
+      .loadData();
+  }
+
+  $(&#x27;ban&#x27;).onchange = function () { drawGrid(); drawLesson(); drawStatus(); };
+  $(&#x27;lesson&#x27;).onchange = drawTopic;
+  $(&#x27;save&#x27;).onclick = save;
+  start();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></div></details>
+ <p class="check">코드를 고친 뒤에는 저장만 하지 말고 <b>배포 → 배포 관리 → 연필 → 새 버전 → 배포</b>를 해야 바뀐 내용이 반영됩니다.</p>
+</section>
+<section id="restyle">
+ <h2>AI에게 화면만 고쳐 달라고 하기</h2>
+ <p class="use">Index.html 전체를 복사해 아래 프롬프트와 함께 보내세요. 핵심은 “기존 기능은 그대로”라는 제약입니다.</p>
+ <div class="p"><header><span>화면 고치기</span><button class="copy">복사</button></header><pre>아래는 구글 앱스크립트 웹앱의 Index.html 전체 코드야. 화면만 내 수업에 맞게 고쳐 줘.
+
+[바꾸고 싶은 것]
+- 전자칠판과 태블릿에서 누르기 쉽게 학번 버튼을 더 크게
+- 색은 차분한 남색 계열로
+- 결석·지각 학생 수가 화면 맨 위에 크게 보이게
+
+[꼭 지킬 것]
+- Code.gs는 바꾸지 않아. google.script.run으로 부르는 loadData, saveRecord 이름과 넘기는 값의 모양(반, 날짜, 교시, 차시, 결석, 지각, 메모)은 그대로 둬.
+- 기존 기능(반·차시 선택, 학번 눌러 결석·지각 표시, 메모, 저장, 반별 진도)은 하나도 빼지 마.
+- 외부 라이브러리나 외부 전송을 새로 넣지 마.
+- 사용자 입력은 innerHTML 대신 textContent로 넣어.
+- 수정한 Index.html 전체와, 바뀐 점, 확인할 목록을 줘.
+
+[Index.html 전체 코드를 여기에 붙여 넣기]</pre></div>
+</section>
+<section id="helper">
+ <h2>수업 도우미 AI 만들기</h2>
+ <p class="use">같은 구조에 외부 AI 부르기를 더하면 자료 수집 → 질문·채점 기준 → 학생 활동지 → 피드백 초안까지 이어지는 도우미가 됩니다. API 키는 코드가 아니라 스크립트 속성에 둡니다.</p>
+ <div class="p"><header><span>마지막 프롬프트 (정보 예시)</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교 교사의 수업 준비를 돕는 웹앱을 만드는 구글 Apps Script 개발자야. 코딩을 모르는 교사도 따라 할 수 있게 설명해 줘.
+맥락: 고등학교 정보 수업에서 쓸 &#x27;수업 도우미&#x27; 웹앱을 구글 스프레드시트의 Apps Script로 만들려고 해. 스크립트 속성에 UPSTAGE_API_KEY, TAVILY_API_KEY, YOUTUBE_DATA_API_KEY가 저장되어 있고, AI 모델은 Upstage Solar Pro 3를 써.
+작업: 아래 네 단계 기능이 있는 웹앱의 Code.gs와 Index.html을 만들어 줘. 한 번에 다 만들지 말고 1단계부터 만들고, 내가 테스트한 뒤 &quot;다음&quot;이라고 하면 다음 단계로 넘어가 줘.
+1단계 수업 설정·자료 수집: 학교급·과목·단원·주제를 &#x27;수업설정&#x27; 시트에 저장하고, 주제에 맞는 최신 뉴스 8건(Tavily)과 영상 5건(YouTube)을 찾아 요약과 활용 방안을 붙여 &#x27;자료수집&#x27; 시트에 저장. 교사가 수정·삭제·재검색할 수 있게.
+2단계 질문·채점 기준: 수집 자료를 바탕으로 교사가 정한 수만큼 활동 질문과 3·4·5수준 채점 기준을 만들어 &#x27;질문 및 채점기준&#x27; 시트에 저장. 교사가 고치거나 다시 만들 수 있게.
+3단계 학생 활동지: 웹앱 주소 뒤에 mode=student를 붙이면 학생 활동지가 보이게. 학번 입력, 자료 요약과 원본 링크, 문항별 답안 저장, 최종 제출. &#x27;제출답안&#x27; 시트에 저장.
+4단계 AI 채점·피드백: 채점 기준에 따라 답안을 채점하고 잘한 점·보완할 점 피드백 초안을 &#x27;채점결과&#x27; 시트에 저장.
+제약:
+- API 키는 코드에 쓰지 말고 스크립트 속성에서만 읽어.
+- 외부 AI에 보내는 내용에는 학생 이름과 학번을 넣지 말고 S01처럼 임의 번호만 넣어.
+- AI가 찾은 자료는 원본 주소를 그대로 보여 줘서 내가 직접 열어 확인할 수 있게.
+- 고칠 때마다 수정된 전체 코드를 줘.
+- 단계마다 배포 방법(새 버전 배포 포함)을 짧게 알려 줘.</pre></div>
+ <div class="p"><header><span>내 교과로 바꿔 보기</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교 교사의 수업 준비를 돕는 웹앱을 만드는 구글 Apps Script 개발자야. 코딩을 모르는 교사도 따라 할 수 있게 설명해 줘.
+맥락: 고등학교 [과목명] 수업에서 쓸 &#x27;수업 도우미&#x27; 웹앱을 구글 스프레드시트의 Apps Script로 만들려고 해. 외부 AI는 [쓸 AI 서비스]를 쓰고, API 키는 스크립트 속성에 저장해 둘 거야.
+작업: 오늘은 전체 설계(시트 구성, 화면 구성, 단계별 기능)를 먼저 보여 주고, 1단계 코드만 만들어 줘.
+1단계: [예: 단원과 주제를 넣으면 관련 작품·기사 자료를 모아 요약]
+2단계: [예: 자료를 바탕으로 활동 질문과 채점 기준 만들기]
+3단계: [예: 학생 활동지와 답안 저장]
+4단계: [예: 채점 기준에 따른 피드백 초안]
+제약:
+- API 키는 코드에 쓰지 말고 스크립트 속성에서만 읽어.
+- 외부 AI에 보내는 내용에는 학생 이름과 학번을 넣지 마.
+- 고칠 때마다 수정된 전체 코드를 줘.</pre></div>
+ <p class="check">외부 AI로 보내는 내용에는 학생 이름과 학번을 넣지 말고 임의 번호만 넣어 주세요.</p>
+</section>
+<section id="mine">
+ <h2>내 교과 수업자료 만들기</h2>
+ <p class="use">성취기준은 국가교육과정정보센터(ncic.re.kr) 원문을 그대로 붙여 넣으세요. 아이디어를 먼저 받고, 하나를 골라 만들면 결과가 좋아집니다.</p>
+ <div class="p"><header><span>① 아이디어 받기</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교 [교과] 수업 설계 전문가이자, 교실에서 바로 쓰는 웹 활동을 만들어 온 교육공학자야.
+맥락: 아래 성취기준으로 고등학교 [학년] 수업을 해. 학생들은 각자 태블릿이나 노트북을 쓰고, 활동 시간은 10~15분이야.
+작업: 이 성취기준을 웹 활동(HTML 파일 하나)으로 바꿀 아이디어 3개를 제안해 줘.
+제약:
+- 아이디어마다 활동 이름, 학생이 하는 일, 성취기준과 이어지는 이유를 3줄 이내로.
+- 성취기준 범위를 벗어나지 말고, 성취기준 문장은 내가 준 그대로만 써.
+- 아직 만들지 말고 아이디어만.
+성취기준: (국가교육과정정보센터 원문을 그대로 붙여 넣기)</pre></div>
+ <div class="p"><header><span>② 만들기</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교에서 [교과] 수업을 오래 해 온 교사이자, 교실에서 바로 쓰는 수업 도구를 만드는 웹 개발자야.
+맥락: [성취기준 코드와 원문]을 다루는 [학년] 수업의 [활동 장면, 예: 도입 10분]에 쓸 거야. 학생 정보는 주지 않아.
+작업: [고른 아이디어]를 HTML 파일 하나로 만들어 줘.
+제약:
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게.
+- 전자칠판에서도 보이게 글자를 크게.
+- 학생이 입력한 내용은 저장하거나 전송하지 마.
+- 교과 내용은 성취기준 범위 안에서, 확실하지 않은 사실은 따로 표시해 줘.</pre></div>
+ <h3 class="exh">교과별 예시</h3>
+ <div class="exbox"><p class="exsub"><b>물리학</b> · (1) 힘과 에너지</p><p class="exstd">[12물리01-02] 뉴턴 운동 법칙으로 등가속도 운동을 설명하고, 교통안전 사고 예방에 적용할 수 있다.</p><p class="exdesc">속력·반응 시간·노면을 바꾸면 공주거리·제동거리·정지거리와 속도–시간 그래프가 함께 바뀌는 정지거리 시뮬레이터 <a href="ex/physics.html" target="_blank" rel="noopener">예시 열기</a></p>
+ <div class="p"><header><span>물리학 만들기 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교에서 물리학 수업을 오래 해 온 교사이자, 교실에서 바로 쓰는 수업 도구를 만드는 웹 개발자야.
+맥락: 물리학 [12물리01-02] &quot;뉴턴 운동 법칙으로 등가속도 운동을 설명하고, 교통안전 사고 예방에 적용할 수 있다.&quot; 수업에서 정지거리를 탐구하는 15분 활동에 쓸 거야. 학생 정보는 주지 않아.
+작업: 속력(30~110 km/h), 반응 시간(0.5~2.0초), 노면(마른·젖은·빙판)을 바꾸면 공주거리(v×t), 제동거리(v²÷2a), 정지거리와 속도–시간 그래프가 함께 바뀌는 시뮬레이터를 HTML 파일 하나로 만들어 줘.
+제약:
+- 노면별 감속도(7, 5, 1.5 m/s²)는 &#x27;가정한 값&#x27;이라고 화면에 표시해 줘.
+- &quot;속력이 2배면 제동거리는 몇 배?&quot;를 학생이 먼저 예상해 적은 뒤 &#x27;확인&#x27;을 눌러야 답이 보이게 해 줘.
+- 그래프 넓이와 정지거리 계산이 일치하는지 스스로 점검한 결과를 알려 줘.
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게. 전자칠판에서도 보이게 글자를 크게.
+- 교과 내용은 성취기준 범위 안에서, 확실하지 않은 사실은 따로 표시해 줘.</pre></div>
+ <p class="check">출처: 교육부 고시 제2022-33호 [별책 9] 과학과 교육과정, 110쪽</p></div>
+ <div class="exbox"><p class="exsub"><b>화학</b> · (4) 역동적인 화학 반응</p><p class="exstd">[12화학04-01] 물의 자동 이온화와 물의 이온화 상수를 이해하고, 수소 이온의 농도를 pH로 표현할 수 있다.</p><p class="exdesc">[H₃O⁺]를 바꾸면 pH, [OH⁻], 산성·중성·염기성 판정과 pH 눈금이 함께 바뀌고, 직접 pH를 계산해 보는 화면 <a href="ex/chemistry.html" target="_blank" rel="noopener">예시 열기</a></p>
+ <div class="p"><header><span>화학 만들기 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교에서 화학 수업을 오래 해 온 교사이자, 교실에서 바로 쓰는 수업 도구를 만드는 웹 개발자야.
+맥락: 화학 [12화학04-01] &quot;물의 자동 이온화와 물의 이온화 상수를 이해하고, 수소 이온의 농도를 pH로 표현할 수 있다.&quot; 수업의 개념 확인 활동에 쓸 거야. 학생 정보는 주지 않아.
+작업: 슬라이더로 [H₃O⁺] = 10⁻ⁿ (n = 1~13, 0.5 간격)을 바꾸면 pH, [OH⁻], 산성·중성·염기성 판정, pH 눈금 위 표시가 함께 바뀌고, 아래에서 주어진 [H₃O⁺]로 pH를 직접 계산해 확인하는 화면을 HTML 파일 하나로 만들어 줘.
+제약:
+- 25 ℃에서 Kw = 1.0 × 10⁻¹⁴를 화면에 밝혀 줘.
+- 생활 속 물질의 pH 값은 넣지 마(출처 확인이 어려워).
+- [H₃O⁺] × [OH⁻]가 Kw와 같은지 스스로 점검한 결과를 보여 줘.
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게. 전자칠판에서도 보이게 글자를 크게.
+- 교과 내용은 성취기준 범위 안에서, 확실하지 않은 사실은 따로 표시해 줘.</pre></div>
+ <p class="check">출처: 교육부 고시 제2022-33호 [별책 9] 과학과 교육과정, 125쪽</p></div>
+ <div class="exbox"><p class="exsub"><b>공통수학1</b> · (2) 방정식과 부등식</p><p class="exstd">[10공수1-02-06] 이차함수의 최대, 최소를 탐구하고, 이를 실생활과 연결하여 유용성을 인식할 수 있다.</p><p class="exdesc">울타리 40 m로 텃밭을 만들 때 x를 바꾸면 넓이와 그래프가 함께 바뀌는 탐구 화면 <a href="ex/math.html" target="_blank" rel="noopener">예시 열기</a></p>
+ <div class="p"><header><span>공통수학1 만들기 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교에서 수학 수업을 오래 해 온 교사이자, 교실에서 바로 쓰는 수업 도구를 만드는 웹 개발자야.
+맥락: 공통수학1 [10공수1-02-06] &quot;이차함수의 최대, 최소를 탐구하고, 이를 실생활과 연결하여 유용성을 인식할 수 있다.&quot; 수업의 도입 10분에 쓸 거야. 학생 정보는 주지 않아.
+작업: 담장을 한 변으로 쓰고 울타리 40 m로 직사각형 텃밭을 만들 때, 담장과 수직인 두 변의 길이 x를 슬라이더로 바꾸면 넓이와 그래프가 함께 바뀌는 탐구 화면을 HTML 파일 하나로 만들어 줘.
+제약:
+- 넓이 식과 그래프 위 현재 점을 함께 보여 주고, 최댓값은 학생이 먼저 예상해 적은 뒤 &#x27;확인&#x27;을 눌러야 보이게 해 줘.
+- 마지막에 넓이 계산과 최댓값이 맞는지 스스로 점검한 결과를 알려 줘.
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게.
+- 전자칠판에서도 보이게 글자를 크게.
+- 교과 내용은 성취기준 범위 안에서, 확실하지 않은 사실은 따로 표시해 줘.</pre></div>
+ <p class="check">출처: 교육부 고시 제2022-33호 [별책 8] 수학과 교육과정, 61쪽</p></div>
+ <div class="exbox"><p class="exsub"><b>한국사2</b> · (2) 대한민국의 발전</p><p class="exstd">[10한사2-02-03] 4⋅19 혁명에서 6월 민주 항쟁에 이르는 민주화 과정을 탐구한다.</p><p class="exdesc">4·19 혁명부터 6월 민주 항쟁까지 사건 카드 6장을 ▲▼ 버튼으로 순서대로 놓고, 채점하면 연도와 한 줄 해설이 나오는 활동 화면 <a href="ex/history.html" target="_blank" rel="noopener">예시 열기</a></p>
+ <div class="p"><header><span>한국사2 만들기 프롬프트</span><button class="copy">복사</button></header><pre>너는 고등학교에서 한국사 수업을 오래 해 온 교사이자, 교실에서 바로 쓰는 수업 도구를 만드는 웹 개발자야.
+맥락: 한국사2 [10한사2-02-03] &quot;4⋅19 혁명에서 6월 민주 항쟁에 이르는 민주화 과정을 탐구한다.&quot; 수업의 도입 10분에 모둠 활동으로 쓸 거야. 학생 정보는 주지 않아.
+작업: 4·19 혁명, 5·16 군사 정변, 유신 헌법 제정, 부·마 민주 항쟁, 5·18 민주화 운동, 6월 민주 항쟁 카드 6장을 섞어 보여 주고, ▲▼ 버튼으로 순서를 바꾼 뒤 &#x27;채점하기&#x27;를 누르면 제자리 개수와 정답 순서(연도 포함)를 보여 주는 화면을 HTML 파일 하나로 만들어 줘.
+제약:
+- 사건마다 한 줄 해설은 평가나 의견 없이 사실만 적어 줘.
+- 끌어 놓기만 쓰지 말고 버튼으로도 옮길 수 있게 (전자칠판·태블릿).
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게.
+- 전자칠판에서도 보이게 글자를 크게.
+- 연도나 사실이 확실하지 않은 것은 넣지 말고 따로 표시해 줘.</pre></div>
+ <p class="check">출처: 교육부 고시 제2022-33호 [별책 7] 사회과 교육과정, 100쪽</p></div>
+ <div class="exbox"><p class="exsub"><b>기술·가정</b> · (2) 소비자와 생활복지</p><p class="exstd">[12기가02-02] 경제적 자립의 태도를 갖추기 위해 개인과 가족의 상황에 맞는 가계 재무 설계의 필요성을 이해하고, 가정경제 관리 방안을 계획한다.</p><p class="exdesc">가상의 사회 초년생 1인 가구로 수입과 지출 항목을 고치면 지출 합계·저축 가능액·저축률과 비율 막대가 바뀌는 예산 짜기 화면 <a href="ex/budget.html" target="_blank" rel="noopener">예시 열기</a></p>
+ <div class="p"><header><span>기술·가정 만들기 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교에서 기술·가정 수업을 오래 해 온 교사이자, 교실에서 바로 쓰는 수업 도구를 만드는 웹 개발자야.
+맥락: 기술·가정 [12기가02-02] &quot;경제적 자립의 태도를 갖추기 위해 개인과 가족의 상황에 맞는 가계 재무 설계의 필요성을 이해하고, 가정경제 관리 방안을 계획한다.&quot; 수업의 가계 재무 설계 활동에 쓸 거야. 학생 정보는 주지 않아.
+작업: 가상의 사회 초년생 1인 가구로 한 달 수입을 넣고, 지출 항목(이름·금액)을 추가·삭제·수정하면 지출 합계, 저축 가능액, 저축률과 항목별 비율 막대가 바뀌는 예산 짜기 화면을 HTML 파일 하나로 만들어 줘.
+제약:
+- 처음 들어 있는 금액은 모두 가상 예시라고 화면에 밝혀 줘.
+- 지출이 수입보다 많으면 눈에 띄게 경고해 줘.
+- 지출 합계 + 저축 = 수입인지 스스로 점검한 결과를 보여 줘.
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게. 전자칠판에서도 보이게 글자를 크게.
+- 교과 내용은 성취기준 범위 안에서, 확실하지 않은 사실은 따로 표시해 줘.</pre></div>
+ <p class="check">출처: 교육부 고시 제2022-33호 [별책 10] 실과(기술·가정)/정보과 교육과정, 51쪽</p></div>
+ <div class="exbox"><p class="exsub"><b>미술</b> · (3) 감상</p><p class="exstd">[12미03-02] 비평 방법을 활용하여 미술과 시대, 사회, 환경과의 상호 관련성을 분석하고 가치를 판단할 수 있다.</p><p class="exdesc">작품 사진을 올리고 기술 → 분석 → 해석 → 판단 순서로 질문 카드를 보며 적은 뒤, 네 단계를 한 편의 비평문으로 모아 주는 연습판 <a href="ex/art.html" target="_blank" rel="noopener">예시 열기</a></p>
+ <div class="p"><header><span>미술 만들기 프롬프트</span><button class="copy">복사</button></header><pre>너는 고등학교에서 미술 수업을 오래 해 온 교사이자, 교실에서 바로 쓰는 수업 도구를 만드는 웹 개발자야.
+맥락: 미술 [12미03-02] &quot;비평 방법을 활용하여 미술과 시대, 사회, 환경과의 상호 관련성을 분석하고 가치를 판단할 수 있다.&quot; 감상 수업 한 차시 동안 학생이 혼자 쓸 거야. 학생 정보는 주지 않아.
+작업: 학생이 작품 사진을 올리고, 기술 → 분석 → 해석 → 판단 네 단계를 차례로 넘기며 단계마다 생각을 끌어내는 질문 카드 2~3개를 보고 글을 쓰는 연습판을 HTML 파일 하나로 만들어 줘. 마지막에 네 단계를 한 편의 비평문으로 모아 보여 주고 복사할 수 있게 해 줘.
+제약:
+- 해석 단계 질문에는 작품이 만들어진 시대·사회·환경과의 관련을 꼭 넣어 줘.
+- 사진은 기기 안에서만 보이고 어디에도 올라가지 않게. 사진 없이도 쓸 수 있게.
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게.
+- 글자를 크게, 태블릿에서도 쓰기 편하게.
+- 비평 이론 설명은 확실한 내용만 짧게.</pre></div>
+ <p class="check">출처: 교육부 고시 제2022-33호 [별책 13] 미술과 교육과정, 38쪽</p></div>
+ <div class="exbox"><p class="exsub"><b>사서(학교도서관)</b> · 업무</p><p class="exstd"></p><p class="exdesc">자료 유형을 고르고 칸을 채우면 APA 7판 참고문헌과 본문 인용이 나오고, 핵심어·유사어로 DBpia 검색식(AND·OR·따옴표)을 만들어 주는 출처·검색 도우미 <a href="ex/library.html" target="_blank" rel="noopener">예시 열기</a></p>
+ <div class="p"><header><span>사서(학교도서관) 만들기 프롬프트</span><button class="copy">복사</button></header><pre>역할: 너는 고등학교 도서관 업무를 오래 해 온 사서교사이자, 학생이 바로 쓰는 도구를 만드는 웹 개발자야.
+맥락: 정보 활용 교육 시간에 학생들이 보고서 출처를 바르게 쓰고, DBpia에서 논문을 찾는 연습을 할 거야. 학생 정보는 주지 않아.
+작업: (1) 학술지 논문·책·웹페이지·신문기사 중 하나를 고르고 칸을 채우면 APA 7판 참고문헌과 본문 인용을 만들어 복사할 수 있게, (2) 핵심어 2~3개와 유사어를 넣으면 AND·OR·따옴표로 검색식을 만들고 연산자마다 짧게 설명해 주는 화면을 HTML 파일 하나로 만들어 줘.
+제약:
+- 한글 자료와 영문 자료를 고를 수 있게. 저자 1명, 2명, 3명 이상일 때 본문 인용 규칙을 정확히 지켜 줘.
+- 학술지 이름·권, 책 제목은 기울임꼴로.
+- 우리 학교 DBpia 접속 방법은 지어내지 말고 사서가 적는 빈칸으로 둬.
+- 외부 라이브러리 없이, 인터넷이 없어도 동작하게. 글자를 크게.</pre></div>
+ <p class="check">출처: </p></div>
+</section>
+
+<div class="tips">
+ <b>사용량을 아끼는 방법</b>
+ <ul>
+  <li>한 대화에서는 한 가지 일만 해 주세요.</li>
+  <li>결과가 나오면 길게 이어 가지 말고 새 대화로 넘어가 주세요.</li>
+  <li>끝낼 때 「작업 기록을 메모리에 저장해 줘」 한 줄을 남겨 두면, 다음에 다시 설명하지 않아도 됩니다.</li>
+ </ul>
+</div>
+
+<div class="privacy" id="privacy-bottom">
+ <b>다시 한 번, 개인정보</b>
+ 틀은 AI에게 부탁하고, 학생 정보는 선생님께서 직접 넣어 주세요. 마지막 확인은 선생님의 몫으로 남겨 두시면 좋겠습니다.
+</div>
+<footer>예시 자료의 이름과 점수는 모두 가상 자료입니다.</footer>
+</div>
+
+<script>
+document.querySelectorAll('button.copy').forEach(b=>{
+ b.addEventListener('click',()=>{
+  const pre=b.closest('.p').querySelector('pre');const text=pre.textContent;
+  const ok=()=>{b.textContent='복사됨';b.classList.add('done');setTimeout(()=>{b.textContent='복사';b.classList.remove('done')},1500)};
+  const fallback=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='선택됨 · Ctrl+C';};
+  try{navigator.clipboard.writeText(text).then(ok,fallback)}catch(e){fallback()}
+ });
+});
+</script>
+
+
+</body></html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퍼셉트론과 XOR 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a calm lab notebook for high-school AI class
+   IDEA a lab bench where four points (0,0)(0,1)(1,0)(1,1) are separated by lines you draw with sliders
+   PICTURE the 2D input square with the four XOR points and live decision lines/regions, large, beside the controls
+   COLOUR paper white, ink #10323a, teal #1b7f86 (class 1), coral #e4704f (class 0), soft mist panels
+   TYPE Gothic A1 900 titles + Noto Sans KR text
+   LAYOUT laptop: picture left 55%, controls right; phone: title, picture, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1d21);--card:light-dark(#ffffff,#16292e);--ink:light-dark(#10323a,#e6f1f2);--sub:light-dark(#536a70,#a7bec2);--line:light-dark(#e4e0d6,#2b4248);--teal:#1b7f86;--coral:#e4704f;--mist:light-dark(#e3f1f2,#1c3a40);--warm:light-dark(#fdebe4,#3a2620)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Gothic A1","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto;padding:22px max(16px,3vw) 40px}
+header h1{font-size:clamp(28px,4.4vw,42px);font-weight:900}
+header p{margin:6px 0 0;color:var(--sub);font-size:14.5px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:16px 0 12px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:none;font:700 14.5px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.panel{display:none}.panel.on{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.key{grid-column:1/-1;background:var(--mist);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15.5px}
+.fig{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;aspect-ratio:1/1;max-height:560px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duo .fig{aspect-ratio:1/1}
+.cap{font-size:13px;color:var(--sub);margin:6px 2px 0;text-align:center}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h2{font-size:19px;font-weight:800;margin-bottom:8px}
+.ctl{display:grid;grid-template-columns:68px minmax(0,1fr) 54px;align-items:center;gap:10px;margin:8px 0}
+.ctl label{font-weight:700;font-size:14.5px}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{font:700 14.5px "Noto Sans KR",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btns button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btns button.on{border-color:var(--coral);color:var(--coral)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{font-size:13px;color:var(--sub);font-weight:700}
+td.ok{color:var(--teal);font-weight:800}td.no{color:var(--coral);font-weight:800}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:14.5px}
+.verdict.good{background:var(--mist);color:var(--teal)}.verdict.bad{background:var(--warm);color:var(--coral)}
+.formula{font-family:"Gothic A1",sans-serif;font-weight:800;font-size:16px;background:var(--mist);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.think{border-left:4px solid var(--coral);padding:4px 0 4px 12px;font-size:14.5px;color:var(--sub)}
+.think b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--mist);border-radius:10px;padding:8px 10px}
+.stats b{display:block;font-family:"Gothic A1",sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12.5px;color:var(--sub)}
+.loss{position:relative;height:150px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.loss canvas{position:absolute;inset:0;width:100%;height:100%}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;align-items:center;gap:8px;font-size:13.5px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--teal);min-width:2px}
+.bar.s i{background:var(--coral)}
+.bar output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{margin-top:26px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:820px){.panel.on{grid-template-columns:1fr}.fig{max-height:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>퍼셉트론과 XOR 실험실</h1>
+<p>직선 하나로는 왜 XOR을 나눌 수 없을까? 노드를 쌓으면 무엇이 달라질까? · AI 수업 혁신을 위한 고등학교 정보교사 연구회 · 인공신경망 심화 스터디 재구성</p>
+</header>
+<nav id="tabs" aria-label="실험 단계">
+<button class="on" data-t="p1">① 퍼셉트론 하나</button>
+<button data-t="p2">② 은닉층으로 XOR 풀기</button>
+<button data-t="p3">③ 직접 학습시키기</button>
+<button data-t="p4">④ 기울기 소실과 ReLU</button>
+</nav>
+
+<section class="panel on" id="p1">
+<div class="key">노드 하나 = 곱해서 더하고(z = w₁x₁ + w₂x₂ + b) → 0 이상이면 1, 아니면 0. 즉 평면을 직선 하나로 가르는 일입니다.</div>
+<div><div class="fig"><canvas id="c1" aria-label="네 점과 퍼셉트론의 결정 직선"></canvas></div><p class="cap">색 영역 = 퍼셉트론이 1이라고 답하는 쪽 · 동그라미 색 = 정답</p></div>
+<div class="side">
+<div class="box">
+<h2>목표 게이트</h2>
+<div class="btns" id="gates"><button data-g="AND" class="on">AND</button><button data-g="OR">OR</button><button data-g="XOR">XOR</button></div>
+</div>
+<div class="box">
+<h2>가중치와 편향</h2>
+<div class="ctl"><label for="w1">w₁</label><input type="range" id="w1" min="-3" max="3" step="0.1" value="1"><output id="ow1">1.0</output></div>
+<div class="ctl"><label for="w2">w₂</label><input type="range" id="w2" min="-3" max="3" step="0.1" value="1"><output id="ow2">1.0</output></div>
+<div class="ctl"><label for="b0">b</label><input type="range" id="b0" min="-3" max="3" step="0.1" value="-0.5"><output id="ob0">-0.5</output></div>
+<div class="formula" id="f1"></div>
+<table><thead><tr><th>x₁</th><th>x₂</th><th>z</th><th>출력</th><th>정답</th></tr></thead><tbody id="t1"></tbody></table>
+<div class="verdict" id="v1"></div>
+</div>
+<p class="think"><b>생각해 보기</b> XOR에서는 슬라이더를 아무리 움직여도 네 점을 다 맞힐 수 없어요. 왜 그럴까요?</p>
+</div>
+</section>
+
+<section class="panel" id="p2">
+<div class="key">노드 두 개(OR, NAND)가 먼저 판단하고, 그 결과를 노드 하나(AND)가 다시 판단하면 XOR이 풀립니다.</div>
+<div>
+<div class="duo">
+<div><div class="fig"><canvas id="c2a" aria-label="입력 공간과 은닉 노드 두 개의 직선"></canvas></div><p class="cap">입력 공간: 직선 두 개(h₁, h₂)</p></div>
+<div><div class="fig"><canvas id="c2b" aria-label="은닉층 공간에서 한 직선으로 나뉘는 점들"></canvas></div><p class="cap">은닉층 공간: 이제 직선 하나로 나뉨</p></div>
+</div>
+</div>
+<div class="side">
+<div class="box">
+<h2>2 – 2 – 1 신경망</h2>
+<div class="formula">h₁ = step(x₁ + x₂ − 0.5) <span style="color:var(--sub);font-weight:500">OR</span></div>
+<div class="formula" style="margin-top:6px">h₂ = step(−x₁ − x₂ + 1.5) <span style="color:var(--sub);font-weight:500">NAND</span></div>
+<div class="formula" style="margin-top:6px">ŷ = step(h₁ + h₂ − 1.5) <span style="color:var(--sub);font-weight:500">AND</span></div>
+<table style="margin-top:8px"><thead><tr><th>x₁</th><th>x₂</th><th>h₁</th><th>h₂</th><th>ŷ</th><th>XOR</th></tr></thead><tbody id="t2"></tbody></table>
+<div class="btns" style="margin-top:10px"><button class="pri" id="b2">점이 옮겨 가는 모습 보기</button></div>
+</div>
+<p class="think"><b>생각해 보기</b> 입력 (0,1)과 (1,0)은 은닉층 공간에서 같은 점 (1,1)로 모입니다. 층을 쌓는다는 건 문제를 풀기 쉬운 공간으로 옮기는 일이에요.</p>
+</div>
+</section>
+
+<section class="panel" id="p3">
+<div class="key">가중치를 사람이 정하지 않고, 손실을 줄이는 방향(역전파 + 경사하강법)으로 스스로 찾게 합니다.</div>
+<div><div class="fig"><canvas id="c3" aria-label="학습 중인 신경망의 판단 영역"></canvas></div><p class="cap">배경 = 신경망이 1이라고 보는 정도(진할수록 확신) · 점선 = ŷ = 0.5 경계</p></div>
+<div class="side">
+<div class="box">
+<h2>학습 설정</h2>
+<div class="ctl"><label for="hn">은닉 노드</label><input type="range" id="hn" min="2" max="6" step="1" value="3"><output id="ohn">3</output></div>
+<div class="ctl"><label for="lr">학습률</label><input type="range" id="lr" min="0.1" max="5" step="0.1" value="2"><output id="olr">2.0</output></div>
+<div class="btns"><button class="pri" id="go">자동 학습 ▶</button><button id="one">100번 학습</button><button id="rs">새 출발점</button></div>
+</div>
+<div class="stats"><div><b id="ep">0</b><span>반복(에포크)</span></div><div><b id="ls">-</b><span>손실</span></div><div><b id="ac">-</b><span>맞힌 점</span></div></div>
+<div class="loss"><canvas id="cl" aria-label="반복에 따른 손실 그래프"></canvas></div>
+<table><thead><tr><th>x₁</th><th>x₂</th><th>ŷ</th><th>정답</th></tr></thead><tbody id="t3"></tbody></table>
+<p class="think"><b>생각해 보기</b> 은닉 노드 2개로 "새 출발점"을 여러 번 눌러 보세요. 가끔 손실이 줄지 않고 멈춥니다. 어디에 갇힌 걸까요?</p>
+</div>
+</section>
+
+<section class="panel" id="p4">
+<div class="key">시그모이드의 기울기는 아무리 커도 0.25. 층을 지날 때마다 곱해지면 앞쪽 층에는 기울기가 거의 전해지지 않습니다.</div>
+<div><div class="fig" style="aspect-ratio:4/3"><canvas id="c4" aria-label="시그모이드와 ReLU, 그 기울기 그래프"></canvas></div><p class="cap">실선 = 활성화 함수 · 점선 = 기울기(미분)</p></div>
+<div class="side">
+<div class="box">
+<h2>층을 거꾸로 지나는 기울기</h2>
+<div class="ctl"><label for="ly">층 수</label><input type="range" id="ly" min="1" max="12" step="1" value="5"><output id="oly">5</output></div>
+<div class="bars" id="bars"></div>
+<div class="verdict bad" id="v4"></div>
+</div>
+<div class="box">
+<h2>그래서 ReLU</h2>
+<div class="formula">ReLU(z) = max(0, z)</div>
+<p style="margin:8px 0 0;font-size:14.5px">0보다 크면 기울기가 늘 1이라 층을 지나도 줄어들지 않아요. 계산도 간단해서 깊은 신경망에서 기본으로 씁니다.</p>
+</div>
+<p class="think"><b>생각해 보기</b> 기울기가 0에 가까워지면 경사하강법에서 가중치는 얼마나 바뀔까요?</p>
+</div>
+</section>
+
+<footer>인공신경망 심화 스터디 내용을 바탕으로 연구회가 새로 만든 실습 도구입니다. 모든 수치는 화면 안에서 직접 계산합니다.</footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#000';
+const X=[[0,0],[0,1],[1,0],[1,1]];
+const G={AND:[0,0,0,1],OR:[0,1,1,1],XOR:[0,1,1,0]};
+const step=z=>z>=0?1:0,sig=z=>1/(1+Math.exp(-z));
+const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('-','−');
+const f2=v=>v.toFixed(2).replace('-','−');
+function prep(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,W:r.width,H:r.height}}
+// 좌표: -0.25 ~ 1.25 정사각형
+function frame(c,lab){const {x,W,H}=prep(c);const m=34,S=Math.min(W,H)-m*1.4,ox=(W-S)/2+m*.3,oy=(H-S)/2-m*.2;
+const P=(u,v)=>[ox+(u+.25)/1.5*S,oy+(1.25-v)/1.5*S];
+x.clearRect(0,0,W,H);
+return {x,W,H,S,ox,oy,P,axes(){x.strokeStyle=css('--line');x.lineWidth=1;x.strokeRect(ox,oy,S,S);
+x.fillStyle=css('--sub');x.font='13px "Noto Sans KR",sans-serif';x.textAlign='center';
+[0,1].forEach(t=>{const [a]=P(t,0);x.fillText(t,a,oy+S+18);const [,b]=P(0,t);x.textAlign='right';x.fillText(t,ox-8,b+4);x.textAlign='center'});
+x.fillText(lab[0],ox+S/2,oy+S+32);x.save();x.translate(ox-24,oy+S/2);x.rotate(-Math.PI/2);x.fillText(lab[1],0,0);x.restore()}}}
+function region(F,f,alpha){const {x,P,S,ox,oy}=F;const n=60,cs=S/n;
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const u=-.25+(i+.5)/n*1.5,v=1.25-(j+.5)/n*1.5;const p=f(u,v);
+x.fillStyle=p>=.5?`rgba(27,127,134,${(alpha*(p-.5)*2).toFixed(3)})`:`rgba(228,112,79,${(alpha*(.5-p)*2).toFixed(3)})`;x.fillRect(ox+i*cs,oy+j*cs,cs+.6,cs+.6)}}
+function line(F,w1,w2,b,col,lab){const {x,P}=F;const pts=[];
+if(Math.abs(w2)>1e-9){[-.25,1.25].forEach(u=>pts.push([u,(-b-w1*u)/w2]))}else if(Math.abs(w1)>1e-9){[-.25,1.25].forEach(v=>pts.push([-b/w1,v]))}else return;
+x.save();x.beginPath();x.rect(F.ox,F.oy,F.S,F.S);x.clip();x.strokeStyle=col;x.lineWidth=3;x.beginPath();const a=P(...pts[0]),c=P(...pts[1]);x.moveTo(...a);x.lineTo(...c);x.stroke();x.restore();
+if(lab){const u=.5,v=Math.abs(w2)>1e-9?(-b-w1*u)/w2:.5;if(v>-.2&&v<1.2){const [px,py]=P(u+.32,Math.abs(w2)>1e-9?(-b-w1*(u+.32))/w2:.5);x.font='bold 14px "Noto Sans KR",sans-serif';x.fillStyle=col;x.textAlign='left';x.lineWidth=4;x.strokeStyle=css('--card');x.strokeText(lab,px+6,py-6);x.fillText(lab,px+6,py-6)}}}
+function dots(F,pts,lab,r=13){const {x,P}=F;pts.forEach((p,k)=>{const [a,b]=P(p[0],p[1]);x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=lab[k]?'#1b7f86':'#e4704f';x.fill();x.lineWidth=3;x.strokeStyle=css('--card');x.stroke();
+x.fillStyle='#fff';x.font='bold 13px "Gothic A1",sans-serif';x.textAlign='center';x.fillText(lab[k],a,b+5)})}
+
+/* 탭 */
+const redraw={};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(o=>o.classList.toggle('on',o===b));
+document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));redraw[b.dataset.t]&&redraw[b.dataset.t]()});
+
+/* ① 퍼셉트론 */
+let gate='AND';
+function d1(){const w1=+$('w1').value,w2=+$('w2').value,b=+$('b0').value;
+$('ow1').textContent=f1(w1);$('ow2').textContent=f1(w2);$('ob0').textContent=f1(b);
+$('f1').textContent=`z = ${f1(w1)}·x₁ + ${f1(w2)}·x₂ + (${f1(b)})`;
+let ok=0;$('t1').innerHTML=X.map((p,k)=>{const z=w1*p[0]+w2*p[1]+b,o=step(z),t=G[gate][k];ok+=o===t;return `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${f1(z)}</td><td class="${o===t?'ok':'no'}">${o}</td><td>${t}</td></tr>`}).join('');
+const v=$('v1');if(ok===4){v.className='verdict good';v.textContent=`${gate}: 네 점을 모두 맞혔어요!`}
+else{v.className='verdict bad';v.textContent=gate==='XOR'?`XOR: ${ok}개 맞힘. 직선 하나로는 네 점을 모두 나눌 수 없어요.`:`${gate}: ${ok}개 맞힘. 직선을 더 움직여 보세요.`}
+const F=frame($('c1'),['x₁','x₂']);region(F,(u,v)=>step(w1*u+w2*v+b),.22);F.axes();line(F,w1,w2,b,css('--ink'));dots(F,X,G[gate])}
+['w1','w2','b0'].forEach(id=>$(id).oninput=d1);
+$('gates').onclick=e=>{const b=e.target.closest('button');if(!b)return;gate=b.dataset.g;$('gates').querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));
+const pre={AND:[1,1,-1.5],OR:[1,1,-0.5],XOR:[1,1,-0.5]}[gate];$('w1').value=pre[0];$('w2').value=pre[1];$('b0').value=pre[2];d1()};
+redraw.p1=d1;
+
+/* ② 은닉층 */
+const H=p=>[step(p[0]+p[1]-.5),step(-p[0]-p[1]+1.5)];
+$('t2').innerHTML=X.map((p,k)=>{const h=H(p),y=step(h[0]+h[1]-1.5);return `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${h[0]}</td><td>${h[1]}</td><td class="${y===G.XOR[k]?'ok':'no'}">${y}</td><td>${G.XOR[k]}</td></tr>`}).join('');
+let t2=1,anim2=0;
+function d2(){const A=frame($('c2a'),['x₁','x₂']);region(A,(u,v)=>step(step(u+v-.5)+step(-u-v+1.5)-1.5),.2);A.axes();
+line(A,1,1,-.5,'#1b7f86','h₁');line(A,-1,-1,1.5,'#7a4fd0','h₂');dots(A,X,G.XOR);
+const B=frame($('c2b'),['h₁','h₂']);region(B,(u,v)=>step(u+v-1.5),.2);B.axes();line(B,1,1,-1.5,css('--ink'),'ŷ');
+const pts=X.map(p=>{const h=H(p);return [p[0]+(h[0]-p[0])*t2+(p[0]===0&&p[1]===1?-.06:p[0]===1&&p[1]===0?.06:0)*t2,p[1]+(h[1]-p[1])*t2]});dots(B,pts,G.XOR,12)}
+$('b2').onclick=()=>{cancelAnimationFrame(anim2);const t0=performance.now();t2=0;const run=t=>{t2=Math.min(1,(t-t0)/1400);t2=t2<.5?2*t2*t2:1-(-2*t2+2)**2/2;d2();if(t2<1)anim2=requestAnimationFrame(run)};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){t2=1;d2()}else anim2=requestAnimationFrame(run)};
+redraw.p2=d2;
+
+/* ③ 학습 */
+let net,ep=0,hist=[],seed=7,timer=null;
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647*2-1}
+function init(){const h=+$('hn').value;net={h,W1:[],b1:[],W2:[],b2:rnd()};for(let j=0;j<h;j++){net.W1.push([rnd(),rnd()]);net.b1.push(rnd());net.W2.push(rnd())}ep=0;hist=[];record();d3()}
+function fwd(p){const h=net.W1.map((w,j)=>sig(w[0]*p[0]+w[1]*p[1]+net.b1[j]));return {h,y:sig(h.reduce((s,v,j)=>s+v*net.W2[j],net.b2))}}
+function lossAll(){return X.reduce((s,p,k)=>{const y=fwd(p).y,t=G.XOR[k];return s-(t*Math.log(y+1e-12)+(1-t)*Math.log(1-y+1e-12))},0)/4}
+function train(n){const lr=+$('lr').value;for(let e=0;e<n;e++){const g={W1:net.W1.map(()=>[0,0]),b1:net.b1.map(()=>0),W2:net.W2.map(()=>0),b2:0};
+X.forEach((p,k)=>{const {h,y}=fwd(p),d=y-G.XOR[k];g.b2+=d;h.forEach((hv,j)=>{g.W2[j]+=d*hv;const dh=d*net.W2[j]*hv*(1-hv);g.b1[j]+=dh;g.W1[j][0]+=dh*p[0];g.W1[j][1]+=dh*p[1]})});
+net.W2=net.W2.map((w,j)=>w-lr*g.W2[j]/4);net.b1=net.b1.map((b,j)=>b-lr*g.b1[j]/4);net.W1=net.W1.map((w,j)=>[w[0]-lr*g.W1[j][0]/4,w[1]-lr*g.W1[j][1]/4]);net.b2-=lr*g.b2/4;ep++;if(ep%10===0)record()}}
+function record(){hist.push([ep,lossAll()]);if(hist.length>800)hist=hist.filter((_,i)=>i%2===0)}
+function d3(){const L=lossAll();let ok=0;$('t3').innerHTML=X.map((p,k)=>{const y=fwd(p).y,r=y>=.5?1:0;ok+=r===G.XOR[k];return `<tr><td>${p[0]}</td><td>${p[1]}</td><td class="${r===G.XOR[k]?'ok':'no'}">${f2(y)}</td><td>${G.XOR[k]}</td></tr>`}).join('');
+$('ep').textContent=ep;$('ls').textContent=f2(L).replace('0.00','0.00');$('ac').textContent=ok+' / 4';
+const F=frame($('c3'),['x₁','x₂']);region(F,(u,v)=>fwd([u,v]).y,.5);F.axes();
+const {x,P,S,ox,oy}=F;const n=80;x.fillStyle=css('--ink');for(let i=0;i<=n;i++)for(let j=0;j<n;j++){const u=-.25+i/n*1.5,v=1.25-j/n*1.5,v2=1.25-(j+1)/n*1.5;if((fwd([u,v]).y>=.5)!==(fwd([u,v2]).y>=.5)&&(i+j)%2===0){const [a,b]=P(u,v);x.fillRect(a-1.2,b-1.2,2.4,2.4)}}
+dots(F,X,G.XOR);
+const c=$('cl'),{x:g,W,H:HH}=prep(c);const m={l:38,r:10,t:10,b:24};const pw=W-m.l-m.r,ph=HH-m.t-m.b;g.clearRect(0,0,W,HH);
+const mx=Math.max(100,ep),my=Math.max(.8,...hist.map(h=>h[1]));g.strokeStyle=css('--line');g.fillStyle=css('--sub');g.font='12px "Noto Sans KR",sans-serif';
+[0,.5].forEach(k=>{const yy=m.t+ph-(k*my/ .5*.5)/my*ph;});
+g.textAlign='right';[0,my/2,my].forEach(v=>{const yy=m.t+ph-v/my*ph;g.beginPath();g.moveTo(m.l,yy);g.lineTo(m.l+pw,yy);g.stroke();g.fillText(v.toFixed(2),m.l-4,yy+4)});
+g.textAlign='center';g.fillText('반복 '+mx,m.l+pw-20,HH-6);g.strokeStyle='#e4704f';g.lineWidth=2.4;g.beginPath();hist.forEach((h,i)=>{const a=m.l+h[0]/mx*pw,b=m.t+ph-h[1]/my*ph;i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()}
+function stop(){clearInterval(timer);timer=null;$('go').textContent='자동 학습 ▶'}
+$('go').onclick=()=>{if(timer){stop();return}$('go').textContent='멈춤 ■';timer=setInterval(()=>{train(20);d3();if(ep>=4000)stop()},40)};
+$('one').onclick=()=>{train(100);d3()};
+$('rs').onclick=()=>{stop();seed=Math.floor(Math.random()*2e9)+1;init()};
+$('hn').oninput=()=>{$('ohn').textContent=$('hn').value;stop();init()};
+$('lr').oninput=()=>{$('olr').textContent=f1(+$('lr').value)};
+redraw.p3=d3;
+
+/* ④ 기울기 소실 */
+function d4(){const n=+$('ly').value;$('oly').textContent=n;
+const s=Math.pow(.25,n);$('bars').innerHTML=[['시그모이드',s,'s'],['ReLU',1,'']].map(([k,v,c])=>`<div class="bar ${c}"><span>${k}</span><i style="width:${Math.max(.4,v*100)}%"></i><output>${v<1e-3?v.toExponential(1):v.toFixed(4)}</output></div>`).join('');
+$('v4').textContent=`시그모이드 기울기 최댓값 0.25를 ${n}번 곱하면 ${s<1e-3?s.toExponential(2):s.toFixed(4)} → 처음 기울기의 ${(s*100<.01?'0.01% 미만':(s*100).toFixed(2)+'%')}만 남아요.`;
+const c=$('c4'),{x,W,H:HH}=prep(c);x.clearRect(0,0,W,HH);const m={l:40,r:14,t:14,b:30};const pw=W-m.l-m.r,ph=HH-m.t-m.b;const X0=-6,X1=6,Y0=-.2,Y1=2.2;
+const px=u=>m.l+(u-X0)/(X1-X0)*pw,py=v=>m.t+ph-(v-Y0)/(Y1-Y0)*ph;
+x.strokeStyle=css('--line');x.lineWidth=1;x.fillStyle=css('--sub');x.font='12px "Noto Sans KR",sans-serif';x.textAlign='center';
+for(let u=-6;u<=6;u+=2){x.beginPath();x.moveTo(px(u),m.t);x.lineTo(px(u),m.t+ph);x.stroke();x.fillText(u,px(u),m.t+ph+16)}
+x.textAlign='right';[0,.25,1,2].forEach(v=>{x.beginPath();x.moveTo(m.l,py(v));x.lineTo(m.l+pw,py(v));x.stroke();x.fillText(v,m.l-5,py(v)+4)});
+const cur=(f,col,dash)=>{x.strokeStyle=col;x.lineWidth=2.8;x.setLineDash(dash);x.beginPath();for(let i=0;i<=240;i++){const u=X0+i/240*(X1-X0),v=Math.min(f(u),Y1);i?x.lineTo(px(u),py(v)):x.moveTo(px(u),py(v))}x.stroke();x.setLineDash([])};
+cur(sig,'#e4704f',[]);cur(u=>sig(u)*(1-sig(u)),'#e4704f',[6,5]);cur(u=>Math.max(0,u)/3,'#1b7f86',[]);cur(u=>u>0?1:0,'#1b7f86',[6,5]);
+x.font='bold 13px "Gothic A1",sans-serif';x.textAlign='left';x.fillStyle='#e4704f';x.fillText('시그모이드',px(-5.8),py(1.05));x.fillText('기울기 ≤ 0.25',px(.4),py(.36));
+x.fillStyle='#1b7f86';x.fillText('ReLU (높이 1/3로 축소)',px(.6),py(2.05));x.fillText('ReLU 기울기 = 1',px(2.2),py(1.12))}
+$('ly').oninput=d4;redraw.p4=d4;
+
+d1();init();
+const ro=new ResizeObserver(()=>{const on=document.querySelector('.panel.on');redraw[on.id]&&redraw[on.id]()});ro.observe(document.body);
+}
+</script>
+</body>
+</html>

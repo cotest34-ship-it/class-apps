@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 속 수학 — 차시별 수업 흐름</title>
+<style>
+/* VOICE: 차분한 교사용 수업 노트. IDEA: 모눈 수학 노트에 붙인 수업 계획서.
+   PICTURE: 차시마다 개념 그림과 웹앱 캡처. COLOUR: 종이 흰색, 잉크 남색, 파랑 강조, 빨강 펜.
+   TYPE: 시스템 한글 고딕. LAYOUT: 한 열 본문, 상단 차시 바로가기. */
+:root{color-scheme:light;--paper:#fdfcf7;--line:#e8eef6;--ink:#1f2a44;--sub:#5b6478;--blue:#2f5fd0;--blue-soft:#e6edfc;--hl:#fff3a8;--border:#dfe3ea;--red:#d64545}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
+header{padding:30px 0 10px}
+h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.2}
+h1 span{background:linear-gradient(transparent 60%,var(--hl) 60%);padding:0 4px}
+.credit{margin:8px 0 0;color:var(--sub);font-size:14px}
+.credit b{color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.links a{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:linear-gradient(var(--paper) 85%,rgba(253,252,247,0));scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;padding:7px 13px;border:1.5px solid var(--border);border-radius:999px;background:#fff;color:var(--sub);font-weight:700;font-size:14px;text-decoration:none}
+nav a:hover,nav a:focus-visible{border-color:var(--blue);color:var(--blue)}
+section{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px clamp(16px,3vw,28px);margin:16px 0}
+h2{margin:0 0 4px;font-size:clamp(21px,3.6vw,26px);line-height:1.3}
+h2 .no{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:0 9px;margin-right:8px;font-size:.85em}
+.part{margin:0 0 12px;color:var(--blue);font-weight:700;font-size:14px}
+.goal{background:var(--blue-soft);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.goal b{color:var(--blue);margin-right:6px}
+h3{margin:22px 0 8px;font-size:18px;padding-left:10px;border-left:4px solid var(--blue)}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+.st{font-weight:800}
+.scroll{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f3f5f9;color:var(--sub);font-size:14px;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.t{white-space:nowrap;color:var(--sub)}
+td:first-child{white-space:nowrap}
+figure{margin:14px 0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#fff}
+figcaption{font-size:14px;color:var(--sub);margin-top:6px}
+figcaption b{color:var(--ink)}
+.note{background:#fffdf0;border:1.5px dashed #e6cf6a;border-radius:10px;padding:10px 14px;margin:14px 0;font-size:15px}
+.app{display:inline-block;margin:2px 0 6px;font-size:14px;font-weight:700;color:var(--blue)}
+footer{text-align:center;color:var(--sub);font-size:13px;margin-top:28px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><span>AI 속 수학 — 차시별 수업 흐름</span></h1>
+  <p class="credit">「인공지능 기초 속 수학, 기초부터 다시 보기」 특강(강사 이동준, 이화여고) 후 수업 적용을 위한 자료 개발<br>· <b>AI 수업 혁신을 위한 고등학교 정보교사 연구회</b></p>
+  <div class="links"><a href="../ai-math-lab/">AI 속 수학 실험실 (웹앱) 열기 →</a></div>
+</header>
+
+<nav aria-label="차시 바로가기">
+  <a href="#overview">개요</a><a href="#l1">1차시</a><a href="#l2">2차시</a><a href="#l3">3차시</a><a href="#l4">4차시</a><a href="#l5">5차시</a><a href="#notes">교사 메모</a>
+</nav>
+
+<section id="overview">
+  <h2>수업 개요</h2>
+  <p>PART 1~3을 5차시(50분)로 진행한다. 미분은 '접선의 기울기'라는 개념으로 제시하고, 학생은 주어진 기울기 식에 값을 넣어 계산하는 데까지만 한다.</p>
+  <ul>
+    <li><span class="st">대상</span> 「인공지능 기초」 수강 고등학생</li>
+    <li><span class="st">전제</span> 학생들은 미분을 아직 배우지 않았다고 본다. 2차시에 미분을 '그 점에서의 접선의 기울기'로 그림과 함께 소개하고, 미분해서 얻은 식(L′(a) = 352a − 334.4)은 교사가 제시한다. 식을 얻는 과정은 참고로만 보여 준다.</li>
+    <li><span class="st">범위</span> PART 1 AI와 모델링 → PART 2 최적화 → PART 3 분류. PART 4 인공신경망은 제외한다.</li>
+    <li><span class="st">도구</span> <a href="../ai-math-lab/">AI 속 수학 실험실</a> 웹앱. 차시마다 '직접 해 보기' 시간에 해당 탭을 연다.</li>
+    <li><span class="st">5차시를 꿰는 한 문장</span> 모델은 식, 학습은 식의 숫자(계수) 찾기, 기준은 손실.</li>
+  </ul>
+</section>
+
+<!-- ============ 1차시 ============ -->
+<section id="l1">
+  <h2><span class="no">1</span>어느 직선이 더 잘 맞을까</h2>
+  <p class="part">PART 1 AI와 모델링 · 웹앱 탭 1</p>
+  <p class="goal"><b>목표</b>손실 함수는 '모델이 얼마나 틀렸는지'를 숫자 하나로 바꾼다.</p>
+  <div class="scroll"><table>
+    <tr><th>단계</th><th>시간</th><th>핵심</th></tr>
+    <tr><td>도입</td><td class="t">5분</td><td>규칙을 넣을까, 찾을까</td></tr>
+    <tr><td>전개 1</td><td class="t">10분</td><td>데이터를 찍고 직선 A·B 비교</td></tr>
+    <tr><td>전개 2</td><td class="t">15분</td><td>오차 → MAE·MSE 계산</td></tr>
+    <tr><td>직접 해 보기</td><td class="t">15분</td><td>탭 1에서 가장 좋은 a 찾기</td></tr>
+    <tr><td>정리</td><td class="t">5분</td><td>모델은 식, 학습은 계수 찾기, 기준은 손실</td></tr>
+  </table></div>
+
+  <h3>수업 진행</h3>
+  <ul>
+    <li><span class="st">도입</span> 사람이 규칙을 쓰는 방식(강수확률 60% 이상이면 우산)과 데이터에서 규칙을 찾는 기계학습을 비교한다. 찾은 규칙은 결국 식 속의 숫자다. 값을 맞히면 회귀, 범주를 맞히면 분류.</li>
+  </ul>
+  <figure><img src="img/f1_rule.png" alt="전통적 프로그램과 기계학습 비교 도식" loading="lazy"><figcaption><b>그림 1-A.</b> 사람이 규칙을 쓰는가, 데이터에서 규칙(식의 숫자)을 찾는가.</figcaption></figure>
+  <ul>
+    <li><span class="st">전개 1</span> 연료 x(L)와 작동 시간 y(시간) 5쌍을 찍고, 원점을 지나는 직선 A(a = 9/8)와 B(a = 7/8) 중 나은 쪽을 손들기로 고른다.</li>
+    <li><span class="st">전개 2</span> 오차 = 실제 − 예측. 절댓값 평균이 MAE, 제곱 평균이 MSE.</li>
+  </ul>
+  <figure><img src="img/f1_ab.png" alt="A회사와 B회사 직선과 오차" loading="lazy"><figcaption><b>그림 1-B.</b> 주황 점선(오차)이 짧을수록 좋은 모델. B가 MAE·MSE 모두 작다.</figcaption></figure>
+  <div class="scroll"><table>
+    <tr><th>모델</th><th>오차 5개</th><th class="n">MAE</th><th class="n">MSE</th></tr>
+    <tr><td>A (a = 9/8)</td><td>1.5, −4, 1.5, −6, −2.5</td><td class="n">3.1</td><td class="n">12.55</td></tr>
+    <tr><td>B (a = 7/8)</td><td>2.5, −2, 4.5, −2, 2.5</td><td class="n">2.7</td><td class="n">8.15</td></tr>
+  </table></div>
+  <ul><li><span class="st">정리</span> 제곱을 하면 큰 오차가 더 크게 반영된다. 다음 시간 예고: 그릇의 바닥은 어떻게 찾을까?</li></ul>
+
+  <h3>직접 해 보기 — 탭 1 손실 함수</h3>
+  <a class="app" href="../ai-math-lab/">웹앱 열기 →</a>
+  <ol>
+    <li>웹앱에서 탭 1을 연다.</li>
+    <li>[A회사] 버튼을 누른다. 검은 점은 실제 데이터, 파란 직선은 모델, 빨간 점선은 오차다. 오른쪽 표의 '오차' 열이 전개 2에서 손으로 구한 값과 같은지 맞춘다.</li>
+    <li>[B회사]를 눌러 MSE가 12.55에서 8.15로, MAE가 3.10에서 2.70으로 줄어드는 것을 본다.</li>
+    <li>슬라이더로 a를 직접 움직여 MSE가 가장 작아지는 a를 찾아 활동지에 적는다. 정답은 a = 0.95, MSE 7.16이고 [C회사] 버튼과 같다.</li>
+    <li>아래 손실 곡선에서 파란 MSE는 매끄러운 그릇, 주황 MAE는 꺾인 선임을 보고, MAE가 가장 작은 a(1)를 찾는다.</li>
+  </ol>
+  <figure><img src="img/t1_A.png" alt="탭 1에서 A회사를 누른 화면" loading="lazy"><figcaption><b>그림 1-1.</b> [A회사]를 누른 화면. 빨간 점선 하나하나가 오차다.</figcaption></figure>
+  <figure><img src="img/t1_curve.png" alt="탭 1 손실 곡선" loading="lazy"><figcaption><b>그림 1-2.</b> [C회사]를 누른 화면의 손실 곡선. MSE는 a = 0.95, MAE는 a = 1에서 가장 작다.</figcaption></figure>
+</section>
+
+<!-- ============ 2차시 ============ -->
+<section id="l2">
+  <h2><span class="no">2</span>기울기를 보고 한 걸음씩</h2>
+  <p class="part">PART 2 최적화 · 웹앱 탭 2, 탭 3</p>
+  <p class="goal"><b>목표</b>미분(접선의 기울기)을 보고 손실이 줄어드는 쪽으로 조금씩 움직이는 것이 '학습'이고, 걸음 크기(학습률)에 따라 결과가 달라진다.</p>
+  <div class="scroll"><table>
+    <tr><th>단계</th><th>시간</th><th>핵심</th></tr>
+    <tr><td>도입</td><td class="t">5분</td><td>안개 낀 산에서 내려오기</td></tr>
+    <tr><td>전개 1</td><td class="t">10분</td><td>미분 = 접선의 기울기</td></tr>
+    <tr><td>전개 2</td><td class="t">10분</td><td>경사하강법, 표로 한 걸음씩</td></tr>
+    <tr><td>직접 해 보기</td><td class="t">15분</td><td>탭 2에서 학습률 세 가지 비교</td></tr>
+    <tr><td>전개 3</td><td class="t">7분</td><td>탭 3에서 지역 최솟값과 모멘텀</td></tr>
+    <tr><td>정리</td><td class="t">3분</td><td>기울기의 반대 방향으로, 학습률만큼</td></tr>
+  </table></div>
+
+  <h3>수업 진행</h3>
+  <ul>
+    <li><span class="st">도입</span> 안개 때문에 산 전체는 안 보이고 발밑의 경사만 느껴진다. 매개변수가 많은 실제 모델도 손실 그릇 전체를 볼 수 없다.</li>
+    <li><span class="st">전개 1 · 미분 소개</span> 곡선 위 한 점에서 그은 접선의 기울기가 그 자리의 경사다. −면 내리막, 0이면 바닥, +면 오르막. 기울기 식 L′(a) = 352a − 334.4는 교사가 주고, 학생은 a = 0, 0.95, 2를 넣어 −334.4, 0, 369.6을 구한다. 기울기 0인 a = 0.95가 지난 시간의 바닥이다.</li>
+  </ul>
+  <figure><img src="img/d2_tangent.png" alt="접선의 기울기 그림" loading="lazy"><figcaption><b>그림 2-1.</b> 접선의 기울기. 내리막(−), 바닥(0), 오르막(+).</figcaption></figure>
+  <ul>
+    <li><span class="st">전개 2 · 경사하강법</span> 새 a = a − 0.002 × (352a − 334.4). 첫 걸음만 계산기로 구하고(0 → 0.669) 나머지는 표로 따라간다. 바닥에 가까워질수록 걸음이 작아진다.</li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th>걸음</th><th class="n">0</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th></tr>
+    <tr><td>a</td><td class="n">0</td><td class="n">0.669</td><td class="n">0.867</td><td class="n">0.925</td><td class="n">0.943</td><td class="n">0.948</td></tr>
+    <tr><td>손실 L(a)</td><td class="n">166</td><td class="n">21.08</td><td class="n">8.38</td><td class="n">7.27</td><td class="n">7.17</td><td class="n">7.16</td></tr>
+  </table></div>
+  <figure><img src="img/f2_path.png" alt="경사하강 경로" loading="lazy"><figcaption><b>그림 2-A.</b> 위 표를 그래프로. 첫 걸음은 크고, 바닥에 가까워질수록 걸음이 작아진다.</figcaption></figure>
+  <figure><img src="img/f2_eta.png" alt="학습률 세 가지 비교" loading="lazy"><figcaption><b>그림 2-B.</b> 직접 해 보기 전 예고. 학습률이 작으면 느리고, 적당하면 빠르고, 크면 발산한다.</figcaption></figure>
+  <ul>
+    <li><span class="st">전개 3 · 지역 최솟값</span> 골짜기가 여러 개면 가까운 작은 골짜기에서도 기울기가 0이라 멈춘다. 굴러가던 힘(모멘텀)을 더하면 넘어갈 수 있다.</li>
+    <li><span class="st">정리</span> 학습률이 약 0.0057보다 크면 발산한다는 결과만 알려 준다.</li>
+  </ul>
+
+  <h3>직접 해 보기 — 탭 2 경사하강법, 탭 3 지역 최솟값</h3>
+  <a class="app" href="../ai-math-lab/">웹앱 열기 →</a>
+  <ol>
+    <li>탭 2에서 [적당함 0.002]를 누르고 [한 걸음]을 5번 누른다. 오른쪽 표에 쌓이는 a와 L(a)가 위 표와 같은지 확인한다.</li>
+    <li>[너무 작음 0.0005]로 바꿔 [자동 실행]을 누른다. 공이 아주 천천히 움직인다.</li>
+    <li>[너무 큼 0.006]으로 바꿔 [한 걸음]을 3번 누른다. a가 2.006 → −0.225 → 2.256으로 양쪽을 튀고 손실이 166 → 203.57 → 250.03 → 307.48로 커진다(발산).</li>
+    <li>활동지에 세 학습률의 결과를 한 줄씩 비교해 적는다.</li>
+    <li>탭 3으로 가서 출발점(왼쪽 끝 −5.5)은 그대로 두고 모멘텀 0.7로 [굴리기]: 두 공 모두 작은 골짜기에 갇힌다. 모멘텀 0.8로 다시 [굴리기]: 보라색 공이 가장 깊은 골짜기까지 간다.</li>
+  </ol>
+  <figure><img src="img/t2_002.png" alt="학습률 0.002 다섯 걸음" loading="lazy"><figcaption><b>그림 2-2.</b> 학습률 0.002로 다섯 걸음. 공이 바닥 0.95에 다가간다.</figcaption></figure>
+  <figure><img src="img/t2_006.png" alt="학습률 0.006 세 걸음" loading="lazy"><figcaption><b>그림 2-3.</b> 학습률 0.006으로 세 걸음. 양쪽으로 튀며 멀어진다.</figcaption></figure>
+  <figure><img src="img/t3_08.png" alt="탭 3 모멘텀 0.8" loading="lazy"><figcaption><b>그림 2-4.</b> 탭 3, 모멘텀 0.8. 회색 공(모멘텀 없음)은 작은 골짜기, 보라색 공은 가장 깊은 골짜기에 멈춘다.</figcaption></figure>
+  <p class="note"><b>참고(교사용)</b> L(a) = 176a² − 334.4a + 166을 미분하면 L′(a) = 352a − 334.4. 수업에서는 이 과정을 한 장으로 보여 주기만 한다.</p>
+</section>
+
+<!-- ============ 3차시 ============ -->
+<section id="l3">
+  <h2><span class="no">3</span>숫자를 확률로 바꾸기</h2>
+  <p class="part">PART 3 분류 ① · 웹앱 탭 4 ①②</p>
+  <p class="goal"><b>목표</b>직선식의 결과를 시그모이드에 넣으면 0~1 사이의 확률이 되고, 이 확률로 분류할 수 있다.</p>
+  <div class="scroll"><table>
+    <tr><th>단계</th><th>시간</th><th>핵심</th></tr>
+    <tr><td>도입</td><td class="t">5분</td><td>직선으로 합격·불합격을 맞히면?</td></tr>
+    <tr><td>전개 1</td><td class="t">15분</td><td>시그모이드 S자 곡선</td></tr>
+    <tr><td>전개 2</td><td class="t">15분</td><td>로지스틱 회귀로 스팸 판별</td></tr>
+    <tr><td>직접 해 보기</td><td class="t">10분</td><td>탭 4에서 판정이 바뀌는 지점 찾기</td></tr>
+    <tr><td>정리</td><td class="t">5분</td><td>z를 시그모이드에 넣으면 확률</td></tr>
+  </table></div>
+
+  <h3>수업 진행</h3>
+  <ul>
+    <li><span class="st">도입</span> 합격(1)과 불합격(0)을 직선으로 예측하면 0보다 작거나 1보다 큰 값이 나와 확률로 읽을 수 없다. 결과를 0~1로 접어 주는 장치가 필요하다.</li>
+    <li><span class="st">전개 1 · 시그모이드</span> σ(z) = 1 / (1 + e<sup>−z</sup>). 항상 0과 1 사이이고, z = 0이면 0.5. e<sup>−z</sup> 계산은 웹앱과 계산기에 맡긴다.</li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th>z</th><th class="n">−4</th><th class="n">−2</th><th class="n">0</th><th class="n">2</th><th class="n">4</th></tr>
+    <tr><td>σ(z)</td><td class="n">0.02</td><td class="n">0.12</td><td class="n">0.50</td><td class="n">0.88</td><td class="n">0.98</td></tr>
+  </table></div>
+  <figure><img src="img/f3_sig.png" alt="직선과 시그모이드 비교" loading="lazy"><figcaption><b>그림 3-A.</b> 직선은 0~1(초록 띠)을 벗어나지만 시그모이드는 항상 그 안에 있다.</figcaption></figure>
+  <ul>
+    <li><span class="st">전개 2 · 로지스틱 회귀</span> 직선식 + 시그모이드. 스팸 예 z = 0.8w − 4 (w: 광고 단어 수), 기준 0.5. 이름은 '회귀'지만 하는 일은 분류다.</li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th>광고 단어 w</th><th class="n">2</th><th class="n">5</th><th class="n">8</th></tr>
+    <tr><td>스팸 확률 p</td><td class="n">0.08</td><td class="n">0.50</td><td class="n">0.92</td></tr>
+    <tr><td>판정</td><td class="n">정상</td><td class="n">경계</td><td class="n">스팸</td></tr>
+  </table></div>
+  <figure><img src="img/f3_spam.png" alt="광고 단어 수별 스팸 확률" loading="lazy"><figcaption><b>그림 3-B.</b> 광고 단어 0~10개의 스팸 확률. 5개가 경계, 6개부터 스팸.</figcaption></figure>
+  <ul><li><span class="st">정리</span> 다음 시간 예고: 틀린 예측에는 벌점을 얼마나 줄까?</li></ul>
+
+  <h3>직접 해 보기 — 탭 4 ①②</h3>
+  <a class="app" href="../ai-math-lab/">웹앱 열기 →</a>
+  <ol>
+    <li>① 시그모이드: z 슬라이더를 −4, −2, 0, 2, 4에 맞추고 σ(z)를 활동지 표에 적는다. 화면 아래 표로 답을 확인한다.</li>
+    <li>② 스팸 판별: 광고 단어 수를 0부터 10까지 한 칸씩 올리며 p와 판정을 기록한다.</li>
+    <li>판정이 정상에서 스팸으로 바뀌는 지점을 찾는다. 5개에서 경계, 6개(p = 0.69)부터 스팸.</li>
+  </ol>
+  <figure><img src="img/t4_sig.png" alt="탭 4 시그모이드와 스팸 판별 화면" loading="lazy"><figcaption><b>그림 3-1.</b> z = 2, 광고 단어 8개로 맞춘 화면. σ(2) = 0.88, 스팸 확률 0.92.</figcaption></figure>
+</section>
+
+<!-- ============ 4차시 ============ -->
+<section id="l4">
+  <h2><span class="no">4</span>틀리면 벌점, 범주가 여럿이면 소프트맥스</h2>
+  <p class="part">PART 3 분류 ② · 웹앱 탭 4 ③④, 탭 5</p>
+  <p class="goal"><b>목표</b>분류에서도 '손실을 정하고 → 줄이는 쪽으로 고친다'는 흐름은 같고, 범주가 3개 이상이면 소프트맥스로 확률을 만든다.</p>
+  <div class="scroll"><table>
+    <tr><th>단계</th><th>시간</th><th>핵심</th></tr>
+    <tr><td>도입</td><td class="t">5분</td><td>어느 예측에 벌점을 더 줄까</td></tr>
+    <tr><td>전개 1</td><td class="t">12분</td><td>로그 손실</td></tr>
+    <tr><td>전개 2</td><td class="t">8분</td><td>한 걸음 학습</td></tr>
+    <tr><td>전개 3</td><td class="t">15분</td><td>소프트맥스와 드라마 장르</td></tr>
+    <tr><td>정리</td><td class="t">10분</td><td>1~4차시 한 줄로 잇기</td></tr>
+  </table></div>
+
+  <h3>수업 진행</h3>
+  <ul>
+    <li><span class="st">도입</span> 스팸을 0.1로 예측한 모델과 0.5로 예측한 모델 중 어느 쪽에 벌점을 더 줄까?</li>
+    <li><span class="st">전개 1 · 로그 손실</span> 자신 있게 틀릴수록 벌점이 크다.</li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th>정답이 스팸일 때 예측 p</th><th class="n">0.9</th><th class="n">0.5</th><th class="n">0.1</th></tr>
+    <tr><td>로그 손실</td><td class="n">0.11</td><td class="n">0.69</td><td class="n">2.30</td></tr>
+  </table></div>
+  <figure><img src="img/f4_loss.png" alt="로그 손실 곡선" loading="lazy"><figcaption><b>그림 4-A.</b> 정답이 스팸인데 p를 낮게 말할수록 벌점이 급격히 커진다.</figcaption></figure>
+  <ul>
+    <li><span class="st">전개 2 · 한 걸음 학습</span> 광고 단어 6개인 스팸 하나로 w = 0.5, b = −4를 고친다. p ≈ 0.27 → w ≈ 0.94, b ≈ −3.93 → 다음 p ≈ 0.85. 식 유도 없이 "틀린 만큼 고쳤더니 확률이 올랐다", 2차시 경사하강법과 같은 흐름이라는 것만 연결한다.</li>
+    <li><span class="st">전개 3 · 소프트맥스</span> 범주마다 점수를 매기고 확률로 바꾼다. 확률의 합은 항상 1.</li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th>장르</th><th class="n">일일연속극</th><th class="n">주말드라마</th><th class="n">미니시리즈</th></tr>
+    <tr><td>점수 z</td><td class="n">2.0</td><td class="n">1.0</td><td class="n">0.1</td></tr>
+    <tr><td>확률 p</td><td class="n">0.66</td><td class="n">0.24</td><td class="n">0.10</td></tr>
+  </table></div>
+  <figure><img src="img/f4_softmax.png" alt="소프트맥스 계산 흐름" loading="lazy"><figcaption><b>그림 4-B.</b> 점수 z → e<sup>z</sup>(항상 양수) → 합 11.21로 나누기 → 확률(합 1).</figcaption></figure>
+  <ul><li><span class="st">정리</span> 모델(식) → 손실(MSE, 로그 손실) → 미분(기울기)을 보고 경사하강 → 분류는 시그모이드·소프트맥스.</li></ul>
+
+  <h3>직접 해 보기 — 탭 4 ③④, 탭 5</h3>
+  <a class="app" href="../ai-math-lab/">웹앱 열기 →</a>
+  <ol>
+    <li>탭 4 ③: 정답 y = 1(스팸) 상태에서 p를 0.9, 0.5, 0.1로 옮기며 손실을 적는다. p가 0에 가까워질수록 손실이 치솟는 곡선을 본다.</li>
+    <li>탭 4 ④: [한 걸음 학습]을 한 번 누르면 계산 과정이 줄로 나온다. p가 0.27에서 0.85로 오른 것을 확인하고, 한 번 더 누르면 어떻게 될지 예측한 뒤 눌러 본다.</li>
+    <li>탭 5: [예시값]을 눌러 위 표와 합 1.00을 확인한다. 주말드라마 점수를 2.0보다 올리면 1등이 바뀐다.</li>
+    <li>세 점수에 모두 1을 더해(3.0, 2.0, 1.1) 확률이 그대로인지 확인한다.</li>
+  </ol>
+  <figure><img src="img/t4_loss.png" alt="탭 4 로그 손실과 한 걸음 학습 화면" loading="lazy"><figcaption><b>그림 4-1.</b> 탭 4 ③④. p = 0.1이면 손실 2.30, 한 걸음 학습 뒤 p는 0.27에서 0.85로.</figcaption></figure>
+  <figure><img src="img/t5.png" alt="탭 5 소프트맥스 화면" loading="lazy"><figcaption><b>그림 4-2.</b> 탭 5. 점수 (2.0, 1.0, 0.1)의 확률 막대, 합은 1.</figcaption></figure>
+</section>
+
+<!-- ============ 5차시 ============ -->
+<section id="l5">
+  <h2><span class="no">5</span>맞힌 비율만 보면 될까</h2>
+  <p class="part">PART 3 분류 ③ · 웹앱 없음(오분류표 그림과 활동지)</p>
+  <p class="goal"><b>목표</b>오분류표로 모델이 틀리는 두 가지 방식을 구분하고, 상황에 맞는 평가 지표를 고른다.</p>
+  <div class="scroll"><table>
+    <tr><th>단계</th><th>시간</th><th>핵심</th></tr>
+    <tr><td>도입</td><td class="t">5분</td><td>91통을 맞힌 필터는 좋은 필터일까</td></tr>
+    <tr><td>전개 1</td><td class="t">15분</td><td>오분류표 읽기</td></tr>
+    <tr><td>전개 2</td><td class="t">15분</td><td>정확도·정밀도·재현율 계산</td></tr>
+    <tr><td>활동</td><td class="t">10분</td><td>상황별로 지표 고르기</td></tr>
+    <tr><td>정리</td><td class="t">5분</td><td>상황을 먼저 보고 지표를 고른다</td></tr>
+  </table></div>
+
+  <h3>수업 진행</h3>
+  <ul>
+    <li><span class="st">도입</span> 메일 100통 중 91통을 맞힌 스팸 필터는 좋은 필터일까?</li>
+    <li><span class="st">전개 1 · 오분류표</span> 틀리는 방법은 두 가지다. 스팸을 놓침(FN), 정상 메일을 잘못 막음(FP).</li>
+  </ul>
+  <figure><img src="img/d5_matrix.png" alt="메일 100통 오분류표" loading="lazy"><figcaption><b>그림 5-1.</b> 메일 100통 오분류표 (TP 15, FN 5, FP 4, TN 76).</figcaption></figure>
+  <ul><li><span class="st">전개 2 · 세 지표</span></li></ul>
+  <div class="scroll"><table>
+    <tr><th>지표</th><th>계산</th><th class="n">값</th><th>중요한 상황</th></tr>
+    <tr><td>정확도</td><td>(15 + 76) ÷ 100</td><td class="n">0.91</td><td>전체적으로 얼마나 맞혔나</td></tr>
+    <tr><td>정밀도</td><td>15 ÷ (15 + 4)</td><td class="n">약 0.79</td><td>스팸 필터: 정상 메일을 막으면 곤란</td></tr>
+    <tr><td>재현율</td><td>15 ÷ (15 + 5)</td><td class="n">0.75</td><td>감염병 진단: 환자를 놓치면 곤란</td></tr>
+  </table></div>
+  <ul>
+    <li><span class="st">정확도의 함정</span> 무조건 '정상'이라고만 하는 모델도 정확도는 0.80이다.</li>
+    <li><span class="st">활동</span> 모둠별로 분류 상황 하나를 정하고, FN과 FP 중 더 곤란한 쪽과 그래서 봐야 할 지표를 적는다. 3차시 스팸 판정 기준(0.5)을 바꾸면 어느 지표가 달라질지 이야기한다.</li>
+    <li><span class="st">정리</span> 문제 상황을 먼저 보고 지표를 고르는 것이 모델을 평가하는 일이다. 5차시 전체를 돌아보고 웹앱 탭별 '생각해 보기' 질문 중 하나에 답한다.</li>
+  </ul>
+</section>
+
+<!-- ============ 교사 메모 ============ -->
+<section id="notes">
+  <h2>수업에서 뺀 내용과 확인할 것</h2>
+  <p>아래 내용은 교사 공부용으로 남기고 수업에서는 다루지 않는다(오분류표만 5차시로 넣음).</p>
+  <div class="scroll"><table>
+    <tr><th>원본 위치</th><th>내용</th><th>뺀 이유</th></tr>
+    <tr><td>PART 1</td><td>인공지능·기계학습·딥러닝의 관계</td><td>앞 단원에서 배웠다면 생략, 아니면 1차시 도입에 1분</td></tr>
+    <tr><td>PART 1</td><td>선형계획법과 기계학습 비교</td><td>시간 부족, 핵심 흐름에 꼭 필요하지 않음</td></tr>
+    <tr><td>PART 2</td><td>변수가 둘인 손실(편미분), 다중 선형 회귀, 벡터와 내적</td><td>편미분·벡터 개념 필요</td></tr>
+    <tr><td>PART 2</td><td>학습률 수렴 조건(η &lt; 2/352)의 유도</td><td>결과만 제시, 식 변형은 생략</td></tr>
+    <tr><td>PART 3</td><td>결정 경계, 오즈와 로짓</td><td>로그·지수 이해 필요</td></tr>
+    <tr><td>PART 3</td><td>kNN·의사결정나무·SVM</td><td>교과서 다른 단원에서 다루는지 확인 필요</td></tr>
+    <tr><td>PART 3</td><td>오분류표, 정확도·정밀도·재현율</td><td>→ 5차시로 수업에 포함함</td></tr>
+    <tr><td>PART 4</td><td>인공신경망 전체</td><td>이번 범위에서 제외</td></tr>
+  </table></div>
+  <h3>확인 필요</h3>
+  <ul>
+    <li>학생들의 미분 이수 여부: 지금은 배우지 않았다고 가정했다.</li>
+    <li>원본의 합격/불합격 직선 ŷ = 0.19x − 0.30: 요약본에 데이터 10개가 없어 검증하지 못했다. 3차시 도입에서는 숫자 없이 사용한다.</li>
+    <li>다중 회귀 교과서 계수(1.48, 0.77, 91.01): 교과서 원문 확인이 필요하다. 수업에서는 쓰지 않는다.</li>
+    <li>이 자료의 나머지 수치는 모두 Python으로 다시 계산해 확인했다.</li>
+  </ul>
+</section>
+
+<footer>AI 속 수학 — 차시별 수업 흐름 · AI 수업 혁신을 위한 고등학교 정보교사 연구회</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 속 수학 실험실</title>
+<style>
+:root{color-scheme:light;
+  --paper:#fdfcf7; --line:#e8eef6; --ink:#1f2a44; --sub:#5b6478; --muted:#8a92a3;
+  --blue:#2f5fd0; --blue-soft:#e6edfc; --red:#d64545; --red-soft:#fdecec;
+  --green:#1f9d6b; --green-soft:#e3f5ec; --orange:#e08a1e; --orange-soft:#fdf1e0;
+  --purple:#7a4fd0; --card:#ffffff; --border:#dfe3ea; --hl:#fff3a8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+  color:var(--ink); line-height:1.6; font-size:16px;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+header{padding:28px 0 14px}
+header h1{margin:0;font-size:clamp(26px,5vw,38px);letter-spacing:-0.5px}
+header h1 .mark{background:linear-gradient(transparent 60%,var(--hl) 60%);padding:0 4px}
+header .sub{margin:6px 0 0;color:var(--sub);font-size:clamp(13px,2.6vw,15px)}
+header .sub b{color:var(--ink);font-weight:600}
+nav.tabs{position:sticky;top:0;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:10px 0;
+  background:linear-gradient(var(--paper) 85%,rgba(253,252,247,0));scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:1.5px solid var(--border);background:#fff;color:var(--sub);
+  padding:9px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+nav.tabs button .n{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;
+  background:var(--blue-soft);color:var(--blue);font-size:12px;margin-right:6px}
+nav.tabs button.on{border-color:var(--blue);background:var(--blue);color:#fff}
+nav.tabs button.on .n{background:#fff;color:var(--blue)}
+section.panel{display:none}
+section.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.core{margin:8px 0 18px;padding:14px 18px;background:#fff;border-left:6px solid var(--blue);border-radius:4px 12px 12px 4px;
+  box-shadow:0 1px 0 var(--border)}
+.core .tag{font-size:12px;font-weight:700;color:var(--blue);letter-spacing:1px}
+.core .txt{font-size:clamp(17px,3.4vw,21px);font-weight:700;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.grid.two{grid-template-columns:1.25fr 1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .hint{margin:0 0 10px;color:var(--sub);font-size:14px}
+.cv{width:100%;display:block;touch-action:none}
+.ratio-wide{aspect-ratio:16/10}
+.ratio-mid{aspect-ratio:16/11}
+.ratio-tall{aspect-ratio:4/3}
+@media(max-width:600px){.ratio-wide,.ratio-mid{aspect-ratio:4/3.3}}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.ctrl label{font-weight:600;font-size:15px;min-width:max-content}
+.ctrl input[type=range]{flex:1 1 180px;accent-color:var(--blue);height:28px}
+.val{font-family:"SF Mono",Menlo,Consolas,monospace;font-weight:700;background:var(--blue-soft);color:var(--blue);
+  padding:2px 8px;border-radius:6px;min-width:64px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{border:1.5px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;
+  padding:8px 12px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.warn{border-color:#f0c6c6}
+.btn.sel{outline:3px solid var(--hl)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
+.stat .k{font-size:13px;color:var(--sub);font-weight:600}
+.stat .v{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:24px;font-weight:800}
+.stat.mse .v{color:var(--blue)} .stat.mae .v{color:var(--orange)} .stat.red .v{color:var(--red)} .stat.green .v{color:var(--green)}
+.formula{font-family:"Times New Roman","Noto Serif KR",serif;font-size:17px;background:#fafbfd;border:1px dashed var(--border);
+  border-radius:10px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.formula i{font-style:italic}
+table.t{width:100%;border-collapse:collapse;font-size:14px;font-family:"SF Mono",Menlo,Consolas,monospace}
+table.t th{background:#f3f5f9;color:var(--sub);font-weight:700;font-family:inherit}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:5px 8px;text-align:right}
+table.t td:first-child,table.t th:first-child{text-align:center}
+table.t tr.cur td{background:var(--hl)}
+.tbl-scroll{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:10px}
+.note{font-size:14px;padding:10px 12px;border-radius:10px;margin:10px 0}
+.note.info{background:var(--blue-soft)} .note.ok{background:var(--green-soft)} .note.bad{background:var(--red-soft)} .note.mid{background:var(--orange-soft)}
+.think{margin-top:18px;padding:14px 18px;border-radius:14px;background:#fffdf0;border:1.5px dashed #e6cf6a}
+.think .tag{font-weight:800;color:#a07a00;font-size:14px}
+.think p{margin:4px 0 0;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--sub);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:14px}
+.pill.spam{background:var(--red-soft);color:var(--red)} .pill.ham{background:var(--green-soft);color:var(--green)} .pill.edge{background:var(--orange-soft);color:var(--orange)}
+.steps{font-size:15px}
+.steps .row{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted var(--border);align-items:baseline;flex-wrap:wrap}
+.steps .row .no{flex:0 0 26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:800;text-align:center;line-height:26px;font-size:13px}
+.steps .row .body{flex:1 1 200px}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+.sl3{display:grid;grid-template-columns:1fr;gap:4px}
+.sl3 .ctrl label{min-width:96px}
+footer{margin-top:30px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><span class="mark">AI 속 수학 실험실</span></h1>
+  <p class="sub">「인공지능 기초 속 수학, 기초부터 다시 보기」 특강(강사 이동준, 이화여고) 후 수업 적용을 위한 자료 개발<br>
+  · <b>AI 수업 혁신을 위한 고등학교 정보교사 연구회</b></p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-t="p1"><span class="n">1</span>손실 함수</button>
+  <button data-t="p2"><span class="n">2</span>경사하강법·학습률</button>
+  <button data-t="p3"><span class="n">3</span>지역 최솟값·모멘텀</button>
+  <button data-t="p4"><span class="n">4</span>시그모이드·로지스틱 회귀</button>
+  <button data-t="p5"><span class="n">5</span>소프트맥스</button>
+</nav>
+
+<!-- ===================== 탭 1 ===================== -->
+<section class="panel on" id="p1">
+  <div class="core"><div class="tag">핵심 한 줄</div><div class="txt">모델 = 함수, 학습 = 계수 찾기, 기준 = 손실 함수</div></div>
+  <div class="grid two">
+    <div class="card">
+      <h3>연료와 작동 시간 — 직선 <i>h</i>(<i>x</i>) = <i>ax</i></h3>
+      <p class="hint">빨간 선분이 각 데이터의 오차(실제값 − 예측값)입니다.</p>
+      <canvas id="c1a" class="cv ratio-wide"></canvas>
+      <div class="ctrl"><label for="s1a">기울기 <i>a</i></label>
+        <input type="range" id="s1a" min="0" max="2" step="0.005" value="1.125"><span class="val" id="v1a">1.125</span></div>
+      <div class="btns">
+        <button class="btn" data-a="1.125">A회사 (a = 9/8)</button>
+        <button class="btn" data-a="0.875">B회사 (a = 7/8)</button>
+        <button class="btn" data-a="0.95">C회사 (a = 0.95)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>손실 값</h3>
+      <div class="stats">
+        <div class="stat mse"><div class="k">MSE (평균제곱오차)</div><div class="v" id="o1mse">-</div></div>
+        <div class="stat mae"><div class="k">MAE (평균절대오차)</div><div class="v" id="o1mae">-</div></div>
+      </div>
+      <div class="formula">MSE(<i>a</i>) = 176<i>a</i>² − 334.4<i>a</i> + 166</div>
+      <div class="formula">MAE(<i>a</i>) = <span style="font-size:15px">⅕</span> Σ | <i>y</i> − <i>ax</i> |</div>
+      <div class="tbl-scroll" style="max-height:none">
+        <table class="t" id="t1"><thead><tr><th>x (L)</th><th>y (시간)</th><th>예측 ax</th><th>오차</th><th>|오차|</th><th>오차²</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3><i>a</i>에 따른 손실 곡선</h3>
+    <p class="hint">MSE는 매끄러운 이차함수(왼쪽 눈금), MAE는 꺾은선(오른쪽 눈금). 점은 현재 <i>a</i>의 위치입니다.</p>
+    <canvas id="c1b" class="cv ratio-wide" style="aspect-ratio:16/7"></canvas>
+    <div class="legend"><span style="--c:var(--blue)">MSE (최소: a = 0.95, 7.16)</span><span style="--c:var(--orange)">MAE (최소: a = 1, 2.40)</span></div>
+  </div>
+  <div class="think"><div class="tag">💭 생각해 보기</div>
+    <p>MSE를 가장 작게 하는 <i>a</i>(0.95)와 MAE를 가장 작게 하는 <i>a</i>(1)는 왜 다를까요? 오차가 큰 데이터가 있을 때 두 손실 함수는 각각 어떻게 반응할까요?</p></div>
+</section>
+
+<!-- ===================== 탭 2 ===================== -->
+<section class="panel" id="p2">
+  <div class="core"><div class="tag">핵심 한 줄</div><div class="txt">기울기의 반대 방향으로, 학습률만큼 조금씩 내려간다</div></div>
+  <div class="grid two">
+    <div class="card">
+      <h3>MSE 곡선 위를 굴러가는 공</h3>
+      <div class="formula"><i>a</i> ← <i>a</i> − <i>η</i>·<i>L</i>′(<i>a</i>),&nbsp;&nbsp; <i>L</i>′(<i>a</i>) = 352<i>a</i> − 334.4</div>
+      <canvas id="c2" class="cv ratio-mid"></canvas>
+      <div class="ctrl"><label for="s2">학습률 <i>η</i></label>
+        <input type="range" id="s2" min="0.0005" max="0.007" step="0.0001" value="0.002"><span class="val" id="v2">0.0020</span></div>
+      <div class="btns">
+        <button class="btn" data-eta="0.0005">너무 작음 (0.0005)</button>
+        <button class="btn" data-eta="0.002">적당함 (0.002)</button>
+        <button class="btn warn" data-eta="0.006">너무 큼 (0.006)</button>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="b2step">한 걸음 ▶</button>
+        <button class="btn primary" id="b2auto">자동 실행 ▶▶</button>
+        <button class="btn" id="b2reset">처음으로 (a₀ = 0)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>단계별 기록</h3>
+      <div class="note" id="n2"></div>
+      <div class="tbl-scroll">
+        <table class="t" id="t2"><thead><tr><th>단계</th><th>a</th><th>L(a)</th><th>L′(a)</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="note info">📌 <b>η &lt; 2/352 ≈ 0.0057 일 때만 수렴</b>합니다.<br>
+        갱신식을 정리하면 <span class="mono">a<sub>new</sub> − 0.95 = (1 − 352η)(a − 0.95)</span> 이므로 |1 − 352η| &lt; 1 이어야 최솟값 0.95에 다가갑니다.</div>
+    </div>
+  </div>
+  <div class="think"><div class="tag">💭 생각해 보기</div>
+    <p>η = 0.004로 실행하면 공이 최솟값 양쪽을 왔다 갔다 하면서도 결국 도착합니다. η = 0.0005, 0.002, 0.004, 0.006을 비교해 보고, ‘좋은 학습률’의 조건을 내 말로 정리해 볼까요?</p></div>
+</section>
+
+<!-- ===================== 탭 3 ===================== -->
+<section class="panel" id="p3">
+  <div class="core"><div class="tag">핵심 한 줄</div><div class="txt">관성(모멘텀)이 있으면 작은 골짜기를 넘어 더 깊은 골짜기를 찾을 수 있다</div></div>
+  <div class="card">
+    <h3>골짜기가 3개인 손실 함수</h3>
+    <p class="hint">그래프를 <b>클릭(터치)</b>해 출발점을 정하세요. 회색 공은 모멘텀 없이(β = 0), 보라색 공은 모멘텀 β로 굴러갑니다. (학습률 η = 0.1 고정)</p>
+    <canvas id="c3" class="cv ratio-wide" style="cursor:crosshair"></canvas>
+    <div class="legend"><span style="--c:#9aa1ad">모멘텀 없음 (β = 0)</span><span style="--c:var(--purple)">모멘텀 있음 (β = 슬라이더 값)</span></div>
+    <div class="ctrl"><label for="s3">모멘텀 β</label>
+      <input type="range" id="s3" min="0" max="0.95" step="0.05" value="0.8"><span class="val" id="v3">0.80</span></div>
+    <div class="ctrl"><label>출발점 <i>x</i>₀</label><span class="val" id="v3x">-5.50</span></div>
+    <div class="btns">
+      <button class="btn primary" id="b3run">굴리기 ▶</button>
+      <button class="btn" id="b3reset">공 되돌리기</button>
+    </div>
+    <div class="formula"><i>v</i> ← β<i>v</i> − <i>η</i>·<i>f</i>′(<i>x</i>),&nbsp;&nbsp; <i>x</i> ← <i>x</i> + <i>v</i>&nbsp;&nbsp;&nbsp;<span style="font-family:inherit;font-size:14px;color:var(--sub)">(β = 0이면 보통의 경사하강법)</span></div>
+    <div class="note" id="n3">출발점을 정하고 ‘굴리기’를 눌러 보세요.</div>
+  </div>
+  <div class="think"><div class="tag">💭 생각해 보기</div>
+    <p>왼쪽 끝에서 출발해 β를 0, 0.5, 0.7, 0.8, 0.9로 바꿔 보세요. 모멘텀이 클수록 항상 좋을까요? 가장 깊은 골짜기에 도착한 뒤 공은 어떻게 움직이나요?</p></div>
+</section>
+
+<!-- ===================== 탭 4 ===================== -->
+<section class="panel" id="p4">
+  <div class="core"><div class="tag">핵심 한 줄</div><div class="txt">직선의 값 z를 시그모이드에 넣으면 0~1 사이의 확률이 된다</div></div>
+  <div class="grid two">
+    <div class="card">
+      <h3>① 시그모이드 σ(<i>z</i>) = 1 / (1 + <i>e</i><sup>−<i>z</i></sup>)</h3>
+      <canvas id="c4a" class="cv ratio-mid"></canvas>
+      <div class="ctrl"><label for="s4z"><i>z</i></label>
+        <input type="range" id="s4z" min="-8" max="8" step="0.1" value="0"><span class="val" id="v4z">0.0</span>
+        <span>→ σ(z) =</span><span class="val" id="o4s">0.50</span></div>
+      <table class="t" id="t4"><thead><tr><th>z</th><th>−4</th><th>−2</th><th>0</th><th>2</th><th>4</th></tr></thead>
+        <tbody><tr><td>σ(z)</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h3>② 스팸 메일 판별: <i>z</i> = 0.8<i>w</i> − 4</h3>
+      <p class="hint"><i>w</i> = 메일 속 광고 단어 수, <i>p</i> = σ(<i>z</i>) = 스팸일 확률</p>
+      <canvas id="c4b" class="cv ratio-mid"></canvas>
+      <div class="ctrl"><label for="s4w">광고 단어 수 <i>w</i></label>
+        <input type="range" id="s4w" min="0" max="10" step="1" value="2"><span class="val" id="v4w">2</span></div>
+      <div class="stats">
+        <div class="stat"><div class="k">z = 0.8w − 4</div><div class="v" id="o4z">-</div></div>
+        <div class="stat red"><div class="k">p (스팸 확률)</div><div class="v" id="o4p">-</div></div>
+        <div class="stat"><div class="k">판정 (기준 0.5)</div><div class="v" id="o4j" style="font-size:18px;padding-top:6px">-</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card">
+      <h3>③ 로그 손실 — 틀린 확신에 큰 벌점</h3>
+      <div class="formula"><i>L</i> = −[ <i>y</i> log <i>p</i> + (1 − <i>y</i>) log(1 − <i>p</i>) ]</div>
+      <div class="btns"><button class="btn sel" id="b4y1">정답 y = 1 (스팸)</button><button class="btn" id="b4y0">정답 y = 0 (정상)</button></div>
+      <canvas id="c4c" class="cv ratio-mid"></canvas>
+      <div class="ctrl"><label for="s4p">예측 확률 <i>p</i></label>
+        <input type="range" id="s4p" min="0.01" max="0.99" step="0.01" value="0.9"><span class="val" id="v4p">0.90</span>
+        <span>→ 손실 =</span><span class="val" id="o4l">0.11</span></div>
+      <table class="t" id="t4l"><thead><tr><th>정답 1일 때 p</th><th>0.9</th><th>0.5</th><th>0.1</th></tr></thead>
+        <tbody><tr><td>로그 손실</td><td></td><td></td><td></td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h3>④ 한 걸음 학습 (경사하강법)</h3>
+      <p class="hint">광고 단어 6개(<i>x</i> = 6)인 <b>스팸</b> 메일(<i>y</i> = 1) 하나로 학습. 시작 <i>w</i> = 0.5, <i>b</i> = −4, <i>η</i> = 0.1</p>
+      <div class="formula"><i>w</i> ← <i>w</i> − <i>η</i>(<i>p</i> − <i>y</i>)<i>x</i>,&nbsp;&nbsp; <i>b</i> ← <i>b</i> − <i>η</i>(<i>p</i> − <i>y</i>)</div>
+      <div class="btns"><button class="btn primary" id="b4step">한 걸음 학습 ▶</button><button class="btn" id="b4reset">처음으로</button></div>
+      <div class="steps" id="o4steps"></div>
+    </div>
+  </div>
+  <div class="think"><div class="tag">💭 생각해 보기</div>
+    <p>정상 메일을 스팸으로 잘못 분류하는 것과 스팸을 놓치는 것 중 어느 쪽이 더 곤란할까요? 판정 기준을 0.5가 아닌 다른 값으로 바꾼다면 어떻게 정할까요?</p></div>
+</section>
+
+<!-- ===================== 탭 5 ===================== -->
+<section class="panel" id="p5">
+  <div class="core"><div class="tag">핵심 한 줄</div><div class="txt">점수를 지수로 키운 뒤 전체 합으로 나누면, 합이 1인 확률이 된다</div></div>
+  <div class="grid two">
+    <div class="card">
+      <h3>이 시청자가 좋아할 드라마 장르는?</h3>
+      <div class="formula"><i>p<sub>k</sub></i> = <i>e</i><sup><i>z<sub>k</sub></i></sup> / ( <i>e</i><sup><i>z</i>₁</sup> + <i>e</i><sup><i>z</i>₂</sup> + <i>e</i><sup><i>z</i>₃</sup> )</div>
+      <div class="sl3" id="sl5"></div>
+      <div class="btns"><button class="btn" id="b5ex">예시값 (2.0, 1.0, 0.1)</button><button class="btn" id="b5eq">세 점수 같게</button></div>
+      <table class="t" id="t5"><thead><tr><th>장르</th><th>z</th><th>e<sup>z</sup></th><th>p</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h3>확률 막대그래프</h3>
+      <canvas id="c5" class="cv ratio-tall"></canvas>
+      <div class="note info" id="n5"></div>
+    </div>
+  </div>
+  <div class="think"><div class="tag">💭 생각해 보기</div>
+    <p>세 점수에 모두 똑같이 1을 더하면 확률은 어떻게 될까요? 예측하고 슬라이더로 확인해 보세요. 왜 그런 결과가 나오는지 식으로 설명할 수 있나요?</p></div>
+</section>
+
+<footer>AI 속 수학 실험실 · AI 수업 혁신을 위한 고등학교 정보교사 연구회</footer>
+</div>
+
+<script>
+/* ==================== 공통 수학 함수 (검증 대상) ==================== */
+const M = {
+  X:[4,8,12,16,20], Y:[6,5,15,12,20],
+  mse(a){let s=0;for(let i=0;i<5;i++){const e=this.Y[i]-a*this.X[i];s+=e*e}return s/5},
+  mae(a){let s=0;for(let i=0;i<5;i++)s+=Math.abs(this.Y[i]-a*this.X[i]);return s/5},
+  L(a){return 176*a*a-334.4*a+166},
+  dL(a){return 352*a-334.4},
+  gdStep(a,eta){return a-eta*this.dL(a)},
+  sig(z){return 1/(1+Math.exp(-z))},
+  logloss(y,p){return -(y*Math.log(p)+(1-y)*Math.log(1-p))},
+  softmax(zs){const m=Math.max(...zs);const e=zs.map(z=>Math.exp(z-m));const s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)},
+  // 탭3 손실 함수: 0.07x² + 가우시안 골짜기 3개
+  W:[[-2.6,-0.6,1.3],[-1.2,2.8,0.5],[-1.2,-4,0.5]],
+  f3(x){let s=0.07*x*x;for(const[a,m,sd]of this.W)s+=a*Math.exp(-((x-m)**2)/(2*sd*sd));return s},
+  df3(x){let s=0.14*x;for(const[a,m,sd]of this.W)s+=a*Math.exp(-((x-m)**2)/(2*sd*sd))*(-(x-m)/(sd*sd));return s},
+};
+function fx(v,d){const s=v.toFixed(d);return /^-0\.?0*$/.test(s)?s.slice(1):s.replace('-','−')}
+
+/* ==================== 캔버스 유틸 ==================== */
+const COL={ink:'#1f2a44',sub:'#5b6478',grid:'#eef1f6',axis:'#9aa1ad',blue:'#2f5fd0',red:'#d64545',orange:'#e08a1e',green:'#1f9d6b',purple:'#7a4fd0',gray:'#9aa1ad'};
+const FONT='-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+function prep(cv){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return {c,w,h};
+}
+// 좌표계 생성 + 격자·축 그리기
+function frame(cv,o){
+  const {c,w,h}=prep(cv); const small=w<480;
+  const P={l:o.padL??(small?42:52),r:o.padR??(small?14:18),t:o.padT??14,b:o.padB??(small?36:42)};
+  const X=v=>P.l+(v-o.x0)/(o.x1-o.x0)*(w-P.l-P.r);
+  const Y=v=>h-P.b-(v-o.y0)/(o.y1-o.y0)*(h-P.t-P.b);
+  const ix=px=>o.x0+(px-P.l)/(w-P.l-P.r)*(o.x1-o.x0);
+  c.font=`${small?11:12}px ${FONT}`;c.lineWidth=1;
+  for(let v=Math.ceil(o.x0/o.dx)*o.dx;v<=o.x1+1e-9;v+=o.dx){c.strokeStyle=COL.grid;c.beginPath();c.moveTo(X(v),P.t);c.lineTo(X(v),h-P.b);c.stroke();
+    c.fillStyle=COL.sub;c.textAlign='center';c.fillText(o.fx?o.fx(v):+v.toFixed(4),X(v),h-P.b+15)}
+  for(let v=Math.ceil(o.y0/o.dy)*o.dy;v<=o.y1+1e-9;v+=o.dy){c.strokeStyle=COL.grid;c.beginPath();c.moveTo(P.l,Y(v));c.lineTo(w-P.r,Y(v));c.stroke();
+    c.fillStyle=COL.sub;c.textAlign='right';c.fillText(o.fy?o.fy(v):+v.toFixed(4),P.l-6,Y(v)+4)}
+  c.strokeStyle=COL.axis;c.lineWidth=1.3;
+  const ax=Math.min(Math.max(0,o.y0),o.y1), ay=Math.min(Math.max(0,o.x0),o.x1);
+  c.beginPath();c.moveTo(P.l,Y(ax));c.lineTo(w-P.r,Y(ax));c.stroke();
+  c.beginPath();c.moveTo(X(ay),P.t);c.lineTo(X(ay),h-P.b);c.stroke();
+  c.fillStyle=COL.ink;c.font=`600 ${small?11:12}px ${FONT}`;
+  if(o.xl){c.textAlign='right';c.fillText(o.xl,w-P.r,h-P.b+(small?30:33))}
+  if(o.yl){c.textAlign='left';c.fillText(o.yl,P.l+6,P.t+12)}
+  return {c,w,h,X,Y,ix,P};
+}
+function curve(F,f,x0,x1,col,lw=2.5,n=400){const {c,Y,X,P,h}=F;c.save();c.beginPath();c.rect(P.l,P.t,F.w-P.l-P.r,h-P.t-P.b);c.clip();
+  c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y))}c.stroke();c.restore()}
+function dot(c,x,y,r,fill,stroke='#fff'){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();c.lineWidth=2;c.strokeStyle=stroke;c.stroke()}
+function label(c,t,x,y,col,align='left',bold=true){c.font=`${bold?'700 ':''}12px ${FONT}`;c.textAlign=align;
+  const w=c.measureText(t).width;const bx=align==='left'?x:align==='right'?x-w:x-w/2;
+  c.fillStyle='rgba(255,255,255,.85)';c.fillRect(bx-3,y-12,w+6,16);c.fillStyle=col;c.fillText(t,x,y)}
+
+/* ==================== 탭 전환 ==================== */
+const redraws={};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
+  redraws[b.dataset.t]&&redraws[b.dataset.t]();
+});
+window.addEventListener('resize',()=>{const on=document.querySelector('section.panel.on');redraws[on.id]&&redraws[on.id]()});
+const $=id=>document.getElementById(id);
+
+/* ==================== 탭 1 ==================== */
+(function(){
+  const s=$('s1a');
+  function draw(){
+    const a=+s.value; $('v1a').textContent=fx(a,3);
+    $('o1mse').textContent=fx(M.mse(a),2); $('o1mae').textContent=fx(M.mae(a),2);
+    document.querySelectorAll('#p1 [data-a]').forEach(b=>b.classList.toggle('sel',Math.abs(+b.dataset.a-a)<1e-9));
+    // 표
+    $('t1').querySelector('tbody').innerHTML=M.X.map((x,i)=>{const p=a*x,e=M.Y[i]-p;
+      return `<tr><td>${x}</td><td>${M.Y[i]}</td><td>${fx(p,2)}</td><td style="color:${COL.red}">${fx(e,2)}</td><td>${fx(Math.abs(e),2)}</td><td>${fx(e*e,2)}</td></tr>`}).join('');
+    // 산점도
+    const F=frame($('c1a'),{x0:0,x1:22,y0:0,y1:44,dx:4,dy:8,xl:'연료 x (L)',yl:'작동 시간 y (시간)'});
+    const {c,X,Y}=F;
+    curve(F,x=>a*x,0,22,COL.blue,2.5,2);
+    c.setLineDash([5,4]);c.lineWidth=2;c.strokeStyle=COL.red;
+    M.X.forEach((x,i)=>{c.beginPath();c.moveTo(X(x),Y(M.Y[i]));c.lineTo(X(x),Y(a*x));c.stroke()});c.setLineDash([]);
+    M.X.forEach((x,i)=>{dot(c,X(x),Y(a*x),3.5,COL.blue);dot(c,X(x),Y(M.Y[i]),6,COL.ink)});
+    label(c,`h(x) = ${fx(a,3)}x`,X(21.5),Y(Math.min(a*21.5,42))-8,COL.blue,'right');
+    // 손실 곡선 (MSE 왼쪽, MAE 오른쪽 축: 1:15 스케일)
+    const K=15;
+    const G=frame($('c1b'),{x0:0,x1:2,y0:0,y1:210,dx:0.25,dy:30,padR:44,xl:'기울기 a',yl:'MSE',fx:v=>+v.toFixed(2)});
+    const g=G.c;
+    g.fillStyle=COL.orange;g.textAlign='left';g.font=`600 12px ${FONT}`;
+    for(let v=0;v<=12;v+=2){g.fillText(v,G.w-G.P.r+6,G.Y(v*K)+4)}
+    g.textAlign='right';g.fillText('MAE',G.w-G.P.r-4,G.P.t+12);g.textAlign='left';
+    curve(G,M.mse.bind(M),0,2,COL.blue,2.8);
+    curve(G,t=>M.mae(t)*K,0,2,COL.orange,2.8,800);
+    g.setLineDash([3,4]);g.strokeStyle=COL.sub;g.lineWidth=1;g.beginPath();g.moveTo(G.X(a),G.P.t);g.lineTo(G.X(a),G.h-G.P.b);g.stroke();g.setLineDash([]);
+    // 최솟값 표시
+    g.strokeStyle=COL.blue;g.lineWidth=1.5;g.beginPath();g.arc(G.X(0.95),G.Y(M.mse(0.95)),5,0,7);g.stroke();
+    g.strokeStyle=COL.orange;g.beginPath();g.arc(G.X(1),G.Y(M.mae(1)*K),5,0,7);g.stroke();
+    dot(g,G.X(a),G.Y(M.mse(a)),6.5,COL.blue); dot(g,G.X(a),G.Y(M.mae(a)*K),6.5,COL.orange);
+    label(g,`MSE ${fx(M.mse(a),2)}`,G.X(a)+(a>1.5?-10:10),G.Y(M.mse(a))-10,COL.blue,a>1.5?'right':'left');
+    label(g,`MAE ${fx(M.mae(a),2)}`,G.X(a)+(a>1.5?-10:10),G.Y(M.mae(a)*K)+22,COL.orange,a>1.5?'right':'left');
+  }
+  s.oninput=draw;
+  document.querySelectorAll('#p1 [data-a]').forEach(b=>b.onclick=()=>{s.value=b.dataset.a;draw()});
+  redraws.p1=draw; draw();
+})();
+
+/* ==================== 탭 2 ==================== */
+(function(){
+  const s=$('s2'); let hist=[0], anim=null, auto=false, ballA=0;
+  const MAXSTEP=40;
+  const eta=()=>+s.value;
+  function status(){
+    const e=eta(), r=1-352*e, n=$('n2');
+    let msg,cls;
+    if(Math.abs(r)>=1){cls='bad';msg=`⚠️ η = ${fx(e,4)} → |1 − 352η| = ${fx(Math.abs(r),3)} ≥ 1 : 걸음이 너무 커서 <b>발산</b>합니다.`}
+    else if(r<0){cls='mid';msg=`η = ${fx(e,4)} → 1 − 352η = ${fx(r,3)} : 최솟값을 <b>넘나들며(진동하며) 수렴</b>합니다.`}
+    else if(r>0.9){cls='mid';msg=`η = ${fx(e,4)} → 1 − 352η = ${fx(r,3)} : 수렴하지만 <b>매우 느립니다</b>.`}
+    else{cls='ok';msg=`η = ${fx(e,4)} → 1 − 352η = ${fx(r,3)} : 한쪽에서 <b>빠르게 수렴</b>합니다.`}
+    n.className='note '+cls;n.innerHTML=msg;
+    document.querySelectorAll('#p2 [data-eta]').forEach(b=>b.classList.toggle('sel',Math.abs(+b.dataset.eta-e)<1e-9));
+  }
+  function table(){
+    const tb=$('t2').querySelector('tbody');
+    tb.innerHTML=hist.map((a,k)=>`<tr class="${k===hist.length-1?'cur':''}"><td>${k}</td><td>${fx(a,3)}</td><td>${fx(M.L(a),2)}</td><td>${fx(M.dL(a),2)}</td></tr>`).join('');
+    const sc=tb.closest('.tbl-scroll');sc.scrollTop=sc.scrollHeight;
+  }
+  function draw(){
+    $('v2').textContent=fx(eta(),4);
+    const F=frame($('c2'),{x0:-1,x1:3,y0:0,y1:800,dx:0.5,dy:100,xl:'a',yl:'L(a) = MSE'});
+    const {c,X,Y,P,w,h}=F;
+    curve(F,M.L,-1,3,COL.blue,2.8);
+    // 최솟값
+    c.setLineDash([3,4]);c.strokeStyle=COL.green;c.lineWidth=1.2;c.beginPath();c.moveTo(X(0.95),P.t);c.lineTo(X(0.95),h-P.b);c.stroke();c.setLineDash([]);
+    label(c,'최솟값 a = 0.95',X(0.95)+6,P.t+28,COL.green);
+    // 경로
+    c.save();c.beginPath();c.rect(P.l,P.t,w-P.l-P.r,h-P.t-P.b);c.clip();
+    c.strokeStyle='rgba(214,69,69,.55)';c.lineWidth=1.6;c.beginPath();
+    hist.forEach((a,k)=>{const px=X(a),py=Y(M.L(a));k?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();
+    hist.forEach((a,k)=>{dot(c,X(a),Y(M.L(a)),3.5,'rgba(214,69,69,.8)','#fff')});
+    c.restore();
+    // 공
+    const by=M.L(ballA);
+    if(ballA>=-1&&ballA<=3&&by<=800) dot(c,X(ballA),Y(by)-9,9,COL.red,'#fff');
+    else label(c,`공이 그래프 밖으로 나감 (a = ${fx(ballA,2)})`,w/2,P.t+50,COL.red,'center');
+  }
+  function stepOnce(done){
+    const a0=hist[hist.length-1], a1=M.gdStep(a0,eta());
+    if(hist.length>MAXSTEP||!isFinite(a1)||Math.abs(a1)>1e4){auto=false;done&&done(false);return}
+    hist.push(a1); table();
+    const t0=performance.now(), D=auto?380:520;
+    cancelAnimationFrame(anim);
+    (function fr(t){const u=Math.min(1,(t-t0)/D), e=u<.5?2*u*u:1-(-2*u+2)**2/2;
+      ballA=a0+(a1-a0)*e; draw(); if(u<1)anim=requestAnimationFrame(fr); else{ballA=a1;draw();done&&done(true)}})(t0);
+  }
+  function autoRun(){
+    if(auto){auto=false;$('b2auto').textContent='자동 실행 ▶▶';return}
+    auto=true;$('b2auto').textContent='멈춤 ■';
+    (function loop(){if(!auto)return;
+      const a=hist[hist.length-1];
+      if(hist.length>1&&Math.abs(hist[hist.length-1]-hist[hist.length-2])<5e-4){auto=false;$('b2auto').textContent='자동 실행 ▶▶';return}
+      if(Math.abs(a)>5||hist.length>MAXSTEP){auto=false;$('b2auto').textContent='자동 실행 ▶▶';return}
+      stepOnce(ok=>{if(ok&&auto)setTimeout(loop,120);else{auto=false;$('b2auto').textContent='자동 실행 ▶▶'}})})();
+  }
+  function reset(){auto=false;cancelAnimationFrame(anim);$('b2auto').textContent='자동 실행 ▶▶';hist=[0];ballA=0;table();status();draw()}
+  s.oninput=()=>{reset()};
+  document.querySelectorAll('#p2 [data-eta]').forEach(b=>b.onclick=()=>{s.value=b.dataset.eta;reset()});
+  $('b2step').onclick=()=>{if(!auto)stepOnce()};
+  $('b2auto').onclick=autoRun; $('b2reset').onclick=reset;
+  redraws.p2=draw; reset();
+})();
+
+/* ==================== 탭 3 ==================== */
+(function(){
+  const s=$('s3'), cv=$('c3'), ETA=0.1, X0=-6, X1=6, NSTEP=400;
+  let x0=-5.5, balls=null, anim=null, F=null;
+  // 골짜기(극소점) 수치로 찾기
+  const mins=[];{let p=M.f3(X0-0.001);for(let i=0;i<=12000;i++){const x=X0+(X1-X0)*i/12000;
+    if(M.f3(x-0.001)>M.f3(x)&&M.f3(x+0.001)>M.f3(x))mins.push(x)}}
+  const gmin=mins.reduce((a,b)=>M.f3(b)<M.f3(a)?b:a);
+  const nameOf=x=>{let best=mins[0];for(const m of mins)if(Math.abs(m-x)<Math.abs(best-x))best=m;
+    return best===gmin?'가장 깊은 골짜기':(best<gmin?'왼쪽 작은 골짜기':'오른쪽 작은 골짜기')};
+  function newBalls(){return [{b:0,x:x0,v:0,tr:[x0],col:COL.gray},{b:+s.value,x:x0,v:0,tr:[x0],col:COL.purple}]}
+  function draw(){
+    $('v3').textContent=fx(+s.value,2); $('v3x').textContent=fx(x0,2);
+    F=frame(cv,{x0:X0,x1:X1,y0:-3,y1:3,dx:1,dy:1,xl:'x',yl:'f(x)'});
+    const {c,X,Y}=F;
+    // 채움
+    c.save();c.beginPath();c.moveTo(X(X0),Y(-3));for(let i=0;i<=400;i++){const x=X0+(X1-X0)*i/400;c.lineTo(X(x),Y(M.f3(x)))}
+    c.lineTo(X(X1),Y(-3));c.closePath();c.fillStyle='rgba(47,95,208,.07)';c.fill();c.restore();
+    curve(F,M.f3.bind(M),X0,X1,COL.blue,2.8);
+    mins.forEach(m=>{const g=m===gmin;label(c,g?'★ 가장 깊은 골짜기':'작은 골짜기',X(m),Y(M.f3(m))+22,g?COL.green:COL.sub,'center',g)});
+    // 출발점
+    c.setLineDash([4,4]);c.strokeStyle=COL.sub;c.lineWidth=1;c.beginPath();c.moveTo(X(x0),F.P.t);c.lineTo(X(x0),F.h-F.P.b);c.stroke();c.setLineDash([]);
+    label(c,'출발 x₀',X(x0),F.h-F.P.b-8,COL.sub,'center');
+    const bs=balls||newBalls();
+    bs.forEach((B,k)=>{c.strokeStyle=k?'rgba(122,79,208,.45)':'rgba(120,128,140,.45)';c.lineWidth=k?3:5;c.beginPath();
+      B.tr.forEach((x,i)=>{const px=X(x),py=Y(M.f3(x))-(k?10:10);i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke()});
+    bs.forEach((B,k)=>dot(c,X(B.x),Y(M.f3(B.x))-10,k?8:10,B.col,'#fff'));
+  }
+  function run(){
+    cancelAnimationFrame(anim); balls=newBalls(); let n=0;
+    $('n3').className='note';$('n3').textContent='굴러가는 중…';
+    (function fr(){
+      for(let r=0;r<3&&n<NSTEP;r++,n++) balls.forEach(B=>{B.v=B.b*B.v-ETA*M.df3(B.x);B.x+=B.v;
+        if(B.x<X0){B.x=X0;B.v=0} if(B.x>X1){B.x=X1;B.v=0} B.tr.push(B.x); if(B.tr.length>90)B.tr.shift()});
+      draw();
+      if(n<NSTEP)anim=requestAnimationFrame(fr);else report();
+    })();
+  }
+  function report(){
+    const [a,b]=balls, na=nameOf(a.x), nb=nameOf(b.x);
+    const n=$('n3');
+    n.innerHTML=`회색 공(β = 0): <b>${na}</b> (x ≈ ${fx(a.x,2)})<br>보라색 공(β = ${fx(b.b,2)}): <b>${nb}</b> (x ≈ ${fx(b.x,2)})`;
+    n.className='note '+(nb==='가장 깊은 골짜기'&&na!==nb?'ok':nb==='가장 깊은 골짜기'?'info':'mid');
+  }
+  function pick(ev){const r=cv.getBoundingClientRect();const p=ev.touches?ev.touches[0]:ev;if(!F)return;
+    x0=Math.max(X0+0.2,Math.min(X1-0.2,F.ix(p.clientX-r.left)));x0=Math.round(x0*20)/20;
+    cancelAnimationFrame(anim);balls=null;$('n3').className='note';$('n3').textContent='‘굴리기’를 눌러 보세요.';draw()}
+  cv.addEventListener('click',pick);
+  s.oninput=()=>{cancelAnimationFrame(anim);balls=null;draw()};
+  $('b3run').onclick=run; $('b3reset').onclick=()=>{cancelAnimationFrame(anim);balls=null;$('n3').className='note';$('n3').textContent='‘굴리기’를 눌러 보세요.';draw()};
+  redraws.p3=draw;
+  window.__tab3={mins,gmin,nameOf,ETA};
+})();
+
+/* ==================== 탭 4 ==================== */
+(function(){
+  let y=1, st=null;
+  // ① 시그모이드
+  const tds=$('t4').querySelectorAll('tbody td');[-4,-2,0,2,4].forEach((z,i)=>tds[i+1].textContent=fx(M.sig(z),2));
+  function drawA(){
+    const z=+$('s4z').value, p=M.sig(z);
+    $('v4z').textContent=fx(z,1); $('o4s').textContent=fx(p,2);
+    const F=frame($('c4a'),{x0:-8,x1:8,y0:0,y1:1,dx:2,dy:0.25,xl:'z',yl:'σ(z)'});
+    const {c,X,Y}=F;
+    c.setLineDash([4,4]);c.strokeStyle=COL.gray;c.beginPath();c.moveTo(X(-8),Y(0.5));c.lineTo(X(8),Y(0.5));c.stroke();c.setLineDash([]);
+    curve(F,M.sig,-8,8,COL.blue,2.8);
+    c.strokeStyle='rgba(214,69,69,.5)';c.setLineDash([3,3]);c.beginPath();c.moveTo(X(z),Y(0));c.lineTo(X(z),Y(p));c.lineTo(X(-8),Y(p));c.stroke();c.setLineDash([]);
+    dot(c,X(z),Y(p),7,COL.red);
+    label(c,`(${fx(z,1)}, ${fx(p,2)})`,X(z)+(z>4?-10:10),Y(p)+(p>0.8?18:-10),COL.red,z>4?'right':'left');
+  }
+  $('s4z').oninput=drawA;
+  // ② 스팸
+  function drawB(){
+    const w=+$('s4w').value, z=0.8*w-4, p=M.sig(z);
+    $('v4w').textContent=w; $('o4z').textContent=fx(z,1); $('o4p').textContent=fx(p,2);
+    const j=$('o4j');
+    j.innerHTML=Math.abs(z)<1e-9?'<span class="pill edge">경계</span>':p>0.5?'<span class="pill spam">스팸</span>':'<span class="pill ham">정상</span>';
+    const F=frame($('c4b'),{x0:0,x1:10,y0:0,y1:1,dx:1,dy:0.25,xl:'광고 단어 수 w',yl:'p'});
+    const {c,X,Y}=F;
+    c.fillStyle='rgba(214,69,69,.06)';c.fillRect(X(0),Y(1),X(10)-X(0),Y(0.5)-Y(1));
+    c.fillStyle='rgba(31,157,107,.06)';c.fillRect(X(0),Y(0.5),X(10)-X(0),Y(0)-Y(0.5));
+    c.setLineDash([4,4]);c.strokeStyle=COL.gray;c.beginPath();c.moveTo(X(0),Y(0.5));c.lineTo(X(10),Y(0.5));c.stroke();c.setLineDash([]);
+    label(c,'스팸 영역',X(0.2),Y(0.93),COL.red);label(c,'정상 영역',X(9.8),Y(0.07),COL.green,'right');
+    curve(F,t=>M.sig(0.8*t-4),0,10,COL.blue,2.8);
+    for(let k=0;k<=10;k++)dot(c,X(k),Y(M.sig(0.8*k-4)),2.5,COL.blue,COL.blue);
+    dot(c,X(w),Y(p),8,p>0.5?COL.red:Math.abs(z)<1e-9?COL.orange:COL.green);
+  }
+  $('s4w').oninput=drawB;
+  // ③ 로그 손실
+  const ltd=$('t4l').querySelectorAll('tbody td');[0.9,0.5,0.1].forEach((p,i)=>ltd[i+1].textContent=fx(M.logloss(1,p),2));
+  function drawC(){
+    const p=+$('s4p').value, L=M.logloss(y,p);
+    $('v4p').textContent=fx(p,2); $('o4l').textContent=fx(L,2);
+    $('b4y1').classList.toggle('sel',y===1);$('b4y0').classList.toggle('sel',y===0);
+    const F=frame($('c4c'),{x0:0,x1:1,y0:0,y1:5,dx:0.1,dy:1,xl:'예측 확률 p',yl:'손실',fx:v=>+v.toFixed(1)});
+    const {c,X,Y}=F;
+    curve(F,t=>M.logloss(y,Math.min(Math.max(t,1e-4),1-1e-4)),0.005,0.995,COL.purple,2.8);
+    dot(c,X(p),Y(Math.min(L,5)),7,COL.red);
+    label(c,`손실 ${fx(L,2)}`,X(p)+(p>0.6?-10:10),Y(Math.min(L,5))-10,COL.red,p>0.6?'right':'left');
+  }
+  $('s4p').oninput=drawC;
+  $('b4y1').onclick=()=>{y=1;drawC()}; $('b4y0').onclick=()=>{y=0;drawC()};
+  // ④ 한 걸음 학습
+  const X6=6, Y1=1, ETA=0.1;
+  function resetSt(){st={w:0.5,b:-4,k:0};$('o4steps').innerHTML=`<div class="row"><span class="no">0</span><span class="body">시작: w = 0.50, b = −4.00 → z = ${fx(st.w*X6+st.b,2)}, p = σ(z) ≈ <b>${fx(M.sig(st.w*X6+st.b),2)}</b></span></div>`}
+  function step(){
+    const z=st.w*X6+st.b, p=M.sig(z), g=p-Y1;
+    const w2=st.w-ETA*g*X6, b2=st.b-ETA*g, p2=M.sig(w2*X6+b2); st.k++;
+    $('o4steps').insertAdjacentHTML('beforeend',`<div class="row"><span class="no">${st.k}</span><span class="body">
+      현재 p ≈ <b>${fx(p,2)}</b> (정답 1과의 차 p − y = ${fx(g,2)})<br>
+      w ← ${fx(st.w,2)} − 0.1×(${fx(g,2)})×6 ≈ <b>${fx(w2,2)}</b><br>
+      b ← ${fx(st.b,2)} − 0.1×(${fx(g,2)}) ≈ <b>${fx(b2,2)}</b><br>
+      → 다음 p = σ(${fx(w2,2)}×6 ${b2<0?'−':'+'} ${fx(Math.abs(b2),2)}) ≈ <b style="color:${COL.red}">${fx(p2,2)}</b></span></div>`);
+    st.w=w2;st.b=b2;
+  }
+  $('b4step').onclick=step; $('b4reset').onclick=resetSt;
+  redraws.p4=()=>{drawA();drawB();drawC()};
+  resetSt(); $('s4w').value=2;
+})();
+
+/* ==================== 탭 5 ==================== */
+(function(){
+  const G=['일일연속극','주말드라마','미니시리즈'], C=['#2f5fd0','#e08a1e','#1f9d6b'], DEF=[2.0,1.0,0.1];
+  const box=$('sl5');
+  G.forEach((g,i)=>box.insertAdjacentHTML('beforeend',`<div class="ctrl"><label for="s5${i}" style="color:${C[i]}">${g}</label>
+    <input type="range" id="s5${i}" min="-3" max="5" step="0.1" value="${DEF[i]}" style="accent-color:${C[i]}"><span class="val" id="v5${i}">${DEF[i].toFixed(1)}</span></div>`));
+  const zs=()=>G.map((_,i)=>+$('s5'+i).value);
+  function draw(){
+    const z=zs(), p=M.softmax(z), e=z.map(Math.exp), mx=p.indexOf(Math.max(...p));
+    G.forEach((_,i)=>$('v5'+i).textContent=fx(z[i],1));
+    $('t5').querySelector('tbody').innerHTML=G.map((g,i)=>`<tr${i===mx?' class="cur"':''}><td style="color:${C[i]};font-weight:700">${g}</td><td>${fx(z[i],1)}</td><td>${fx(e[i],2)}</td><td><b>${fx(p[i],2)}</b></td></tr>`).join('')
+      +`<tr><td>합계</td><td></td><td>${fx(e.reduce((a,b)=>a+b),2)}</td><td><b>${fx(p.reduce((a,b)=>a+b),2)}</b></td></tr>`;
+    const cv=$('c5'), {c,w,h}=prep(cv), small=w<420;
+    const P={l:40,r:10,t:30,b:46}, bw=(w-P.l-P.r)/3;
+    const Y=v=>h-P.b-v*(h-P.t-P.b);
+    c.font=`12px ${FONT}`;
+    for(let v=0;v<=1.0001;v+=0.25){c.strokeStyle=COL.grid;c.beginPath();c.moveTo(P.l,Y(v));c.lineTo(w-P.r,Y(v));c.stroke();c.fillStyle=COL.sub;c.textAlign='right';c.fillText(v.toFixed(2),P.l-6,Y(v)+4)}
+    p.forEach((v,i)=>{const x=P.l+bw*i+bw*0.15, bwi=bw*0.7;
+      c.fillStyle=i===mx?C[i]:C[i]+'66';c.beginPath();c.roundRect?c.roundRect(x,Y(v),bwi,Y(0)-Y(v),[8,8,0,0]):c.rect(x,Y(v),bwi,Y(0)-Y(v));c.fill();
+      if(i===mx){c.strokeStyle=COL.ink;c.lineWidth=2.5;c.stroke()}
+      c.fillStyle=COL.ink;c.textAlign='center';c.font=`800 ${small?15:18}px ${FONT}`;c.fillText(fx(v,2),x+bwi/2,Y(v)-8);
+      c.font=`${i===mx?'800 ':'600 '}${small?12:13}px ${FONT}`;c.fillStyle=i===mx?C[i]:COL.sub;c.fillText((i===mx?'★ ':'')+G[i],x+bwi/2,h-P.b+20)});
+    $('n5').innerHTML=`확률의 합 = ${p.map(v=>fx(v,2)).join(' + ')} = <b>${fx(p.reduce((a,b)=>a+b),2)}</b> &nbsp;·&nbsp; 가장 큰 범주: <b style="color:${C[mx]}">${G[mx]}</b>`;
+  }
+  G.forEach((_,i)=>$('s5'+i).oninput=draw);
+  $('b5ex').onclick=()=>{DEF.forEach((v,i)=>$('s5'+i).value=v);draw()};
+  $('b5eq').onclick=()=>{G.forEach((_,i)=>$('s5'+i).value=1);draw()};
+  redraws.p5=draw;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>텃밭 넓이 탐구</title>
+<style>:root{--bg:#f6f7f5;--paper:#fff;--ink:#1b2320;--sub:#5d6b66;--line:#dce3df;--main:#1f6f5c;--soft:#e4f1ec;--acc:#c9732a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}}
+:root[data-theme="dark"]{--bg:#111614;--paper:#1a211e;--ink:#e6eeeb;--sub:#9fb0aa;--line:#2c3733;--main:#5fc0a3;--soft:#1f302a;--acc:#e8a060}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:20px;line-height:1.6}
+header{padding:18px 20px;background:var(--main);color:#fff}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}.sub{color:var(--sub);font-size:16px}
+button{font:inherit;font-size:18px;padding:10px 18px;border-radius:10px;border:1px solid var(--main);background:var(--paper);color:var(--main);cursor:pointer}
+button.on,button.main{background:var(--main);color:#fff}
+input[type=range]{width:100%;accent-color:var(--main)}
+.big{font-size:34px;font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}th{background:var(--soft)}
+footer{max-width:1000px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:14px}
+@media (max-width:640px){body{font-size:17px}.big{font-size:26px}header h1{font-size:22px}}
+
+svg{width:100%;height:auto;display:block}
+.garden{display:flex;justify-content:center}
+</style></head>
+<body>
+<header><h1>울타리 40 m로 가장 넓은 텃밭 만들기</h1><p>공통수학1 · [10공수1-02-06] · 수업 예시 화면</p></header>
+<main>
+  <section class="card">
+    <h2>상황</h2>
+    <p>담장을 한 변으로 쓰고, 나머지 세 변을 울타리 <b>40 m</b>로 둘러 직사각형 텃밭을 만듭니다. 담장과 수직인 두 변의 길이를 <b>x m</b>라고 할 때, 텃밭의 넓이가 가장 넓어지는 x는 얼마일까요?</p>
+  </section>
+  <section class="card">
+    <h2>① x를 바꿔 보기</h2>
+    <input id="x" type="range" min="1" max="19" step="0.5" value="5" aria-label="x 값">
+    <div class="row" style="justify-content:space-between">
+      <div>x = <span class="big" id="xv"></span> m</div>
+      <div>가로 = 40 − 2x = <span class="big" id="yv"></span> m</div>
+      <div>넓이 = <span class="big" id="av"></span> m²</div>
+    </div>
+    <div class="garden"><svg id="plot" viewBox="0 0 420 200" role="img" aria-label="텃밭 모양"></svg></div>
+  </section>
+  <section class="card">
+    <h2>② 넓이 그래프 S = x(40 − 2x)</h2>
+    <svg id="graph" viewBox="0 0 520 300" role="img" aria-label="넓이 그래프"></svg>
+  </section>
+  <section class="card">
+    <h2>③ 예상하고 확인하기</h2>
+    <div class="row">x가 <input id="guess" type="number" min="0" max="20" step="0.5" style="font:inherit;width:110px;padding:8px;border:1px solid var(--line);border-radius:8px"> m일 때 가장 넓다고 생각해요.
+      <button class="main" id="check">확인</button></div>
+    <p id="ans" class="sub" aria-live="polite"></p>
+  </section>
+</main>
+<footer>교육부 고시 제2022-33호 [별책 8] 수학과 교육과정 61쪽의 성취기준을 바탕으로 만든 예시입니다.</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var NS='http://www.w3.org/2000/svg';
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function el(tag,attr,txt){var e=document.createElementNS(NS,tag);for(var k in attr)e.setAttribute(k,attr[k]);if(txt!=null)e.textContent=txt;return e}
+function S(x){return x*(40-2*x)}
+function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(1)}
+function draw(){
+  var x=Number($('x').value),y=40-2*x,a=S(x);
+  $('xv').textContent=fmt(x);$('yv').textContent=fmt(y);$('av').textContent=fmt(a);
+  var p=$('plot');p.innerHTML='';var k=360/38,w=y*k,h=x*k,ox=(420-w)/2;
+  p.appendChild(el('rect',{x:ox-10,y:8,width:w+20,height:8,fill:css('--sub')}));
+  p.appendChild(el('text',{x:210,y:30,'text-anchor':'middle','font-size':13,fill:css('--sub')},'담장'));
+  p.appendChild(el('rect',{x:ox,y:16,width:w,height:Math.max(h,1),fill:css('--soft'),stroke:css('--main'),'stroke-width':3}));
+  var g=$('graph');g.innerHTML='';var L=50,B=260,W=440,H=230;
+  g.appendChild(el('line',{x1:L,y1:B,x2:L+W,y2:B,stroke:css('--sub')}));g.appendChild(el('line',{x1:L,y1:B,x2:L,y2:B-H,stroke:css('--sub')}));
+  for(var t=0;t<=20;t+=5){g.appendChild(el('text',{x:L+t/20*W,y:B+20,'text-anchor':'middle','font-size':13,fill:css('--sub')},t))}
+  for(var s=0;s<=200;s+=50){g.appendChild(el('text',{x:L-8,y:B-s/220*H+4,'text-anchor':'end','font-size':13,fill:css('--sub')},s))}
+  var d='';for(var i=0;i<=200;i++){var xx=i/10;d+=(i?'L':'M')+(L+xx/20*W).toFixed(1)+' '+(B-S(xx)/220*H).toFixed(1)}
+  g.appendChild(el('path',{d:d,fill:'none',stroke:css('--main'),'stroke-width':3}));
+  g.appendChild(el('circle',{cx:L+x/20*W,cy:B-a/220*H,r:8,fill:css('--acc')}));
+  g.appendChild(el('text',{x:L+W,y:B-8,'text-anchor':'end','font-size':13,fill:css('--sub')},'x (m)'));
+}
+$('x').oninput=draw;
+$('check').onclick=function(){var gv=Number($('guess').value);
+  var msg='넓이는 x = 10 m일 때 가장 크고, 그때 넓이는 200 m²입니다. (S = −2(x − 10)² + 200)';
+  $('ans').textContent=($('guess').value===''?'먼저 예상한 값을 적어 보세요. ':(gv===10?'정확해요! ':'예상: '+gv+' m → ')) + ($('guess').value===''?'':msg);
+  if($('guess').value!==''){$('x').value=10;draw();}};
+draw();
+</script>
+</body></html>
